@@ -88,7 +88,7 @@ function InstitutionNumbers({ e }: { e: Entity }) {
           <dt className="flex items-center gap-1 text-[11px] uppercase tracking-wide text-muted">
             Výdaje kapitoly 2025 <Help text="Skutečné výdaje celé rozpočtové kapitoly (tab. 7 SZÚ), nikoliv vlastní administrativní výdaje úřadu." />
           </dt>
-          <dd className="num mt-0.5 text-xl font-bold text-ink" title={formatKcExact(e.amount)}>
+          <dd className="num mt-0.5 text-lg font-medium text-ink" title={formatKcExact(e.amount)}>
             {formatKc(e.amount)}
           </dd>
         </div>
@@ -96,14 +96,14 @@ function InstitutionNumbers({ e }: { e: Entity }) {
           <dt className="flex items-center gap-1 text-[11px] uppercase tracking-wide text-muted">
             Platy a OPPP <Help text="Platy a ostatní platby za provedenou práci v organizačních složkách státu (tab. 11). Bez odvodů zaměstnavatele a bez příspěvkových organizací." />
           </dt>
-          <dd className="num mt-0.5 text-xl font-bold text-info" title={formatKcExact(e.payroll)}>
+          <dd className="num mt-0.5 text-lg font-medium text-info" title={formatKcExact(e.payroll)}>
             {formatKc(e.payroll)}
           </dd>
         </div>
       </dl>
       {payrollShare !== null && (
         <div className="mt-2">
-          <div className="h-1.5 overflow-hidden rounded-full bg-bg" aria-hidden>
+          <div className="h-1 overflow-hidden bg-bg" aria-hidden>
             <div className="h-full bg-info" style={{ width: `${Math.max(0.5, payrollShare * 100)}%` }} />
           </div>
           <div className="mt-1 flex justify-between text-[11px] text-muted">
@@ -127,22 +127,22 @@ function InstitutionDetail({ e }: { e: Entity }) {
   const reform = scenario.reforms.find((r) => r.targetId === e.id) as Reform | undefined
   const children = e.children.map((id) => entityById[id]!).filter((c) => c.kind === 'programme')
   return (
-    <div className="mt-4 grid gap-4 border-t border-line pt-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+    <div className="mt-4 grid gap-4 *:min-w-0 border-t border-line pt-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
       <div className="space-y-4 text-sm">
         <div>
           <h4 className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted">
             Hlavní agendy <KindBadge k="assumption" />
           </h4>
-          <p className="text-slate-300">{e.agendas}</p>
-          <p className="mt-1 text-[11px] text-slate-500">Redakční shrnutí, ověřte proti statutu.</p>
+          <p className="text-soft">{e.agendas}</p>
+          <p className="mt-1 text-[11px] text-muted">Redakční shrnutí, ověřte proti statutu.</p>
         </div>
         <div>
           <h4 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">Priorita a její zdůvodnění</h4>
-          <p className="text-slate-300">{a?.categoryReason}</p>
+          <p className="text-soft">{a?.categoryReason}</p>
         </div>
         <div>
           <h4 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">Právní a provozní omezení</h4>
-          <p className="text-slate-300">{e.legalConstraints}</p>
+          <p className="text-soft">{e.legalConstraints}</p>
         </div>
         <div>
           <h4 className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted">
@@ -159,7 +159,7 @@ function InstitutionDetail({ e }: { e: Entity }) {
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-[11px] text-slate-500">
+          <p className="mt-2 text-[11px] text-muted">
             Rozdíl mezi výdaji kapitoly a platy nejsou „provozní výdaje úřadu“ — zahrnuje transfery, investice, dotace a další kategorie.
           </p>
         </div>
@@ -202,12 +202,12 @@ export function InstitutionCard({ e, expanded, onToggle }: { e: Entity; expanded
   const childReforms = scenario.reforms.filter((r) => e.children.includes(r.targetId)).length
 
   return (
-    <Card className={cx('flex flex-col p-4 transition-shadow', expanded && 'md:col-span-2 xl:col-span-3 ring-1 ring-info/30')} data-testid={`card-${e.code}`}>
+    <Card className={cx('flex flex-col p-4', expanded && 'md:col-span-2 xl:col-span-3 border-line-strong')} data-testid={`card-${e.code}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-1.5">
             <Badge className="font-mono">kap. {e.code}</Badge>
-            <span className={cx('rounded-full border px-2 py-0.5 text-[11px] font-medium', cat.cls)} title={a?.categoryReason}>
+            <span className={cx('border px-2 py-0.5 text-[11px] font-medium', cat.cls)} title={a?.categoryReason}>
               {cat.label}
             </span>
             {e.protectedFunction && <Badge className="border-danger/30 text-danger">chráněno</Badge>}
@@ -243,7 +243,6 @@ export function InstitutionCard({ e, expanded, onToggle }: { e: Entity; expanded
           options={INSTITUTION_ACTIONS.map((x) => ({
             value: x,
             label: ACTION_LABEL[x],
-            tone: x === 'abolish' ? 'text-danger' : x === 'keep' ? undefined : 'text-primary',
           }))}
         />
         {childReforms > 0 && <Badge>{childReforms} program(y) upraveny</Badge>}

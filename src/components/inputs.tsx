@@ -47,8 +47,8 @@ export function MilInput({
         if (e.key === 'Escape') setText(null)
       }}
       className={cx(
-        'num w-full rounded-md border bg-bg/70 px-2 py-1 text-right text-sm outline-none transition-colors placeholder:italic placeholder:text-slate-500 focus:border-info',
-        invalid ? 'border-danger' : value === null ? 'border-dashed border-slate-600' : 'border-line',
+        'num w-full rounded-md border bg-bg/70 px-2 py-1 text-right text-sm text-ink outline-none transition-colors placeholder:italic placeholder:text-muted focus:border-info',
+        invalid ? 'border-danger' : value === null ? 'border-dashed border-line-strong' : 'border-line',
         className,
       )}
     />

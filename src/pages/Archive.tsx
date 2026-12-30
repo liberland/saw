@@ -11,7 +11,7 @@ import { checkCompleteness, STATUS_LABEL, summarize, type CheckResult, type Chec
 const STORAGE = 'ceska-motorova-pila/archive/v1'
 /** Ikona a barva podle výsledku kontroly. */
 const STATUS_ICON: Record<CheckStatus, { icon: typeof CheckCircle2; cls: string }> = {
-  splneno: { icon: CheckCircle2, cls: 'text-primary' },
+  splneno: { icon: CheckCircle2, cls: 'text-good' },
   chybi: { icon: XCircle, cls: 'text-danger' },
   nesoulad: { icon: AlertCircle, cls: 'text-danger' },
   'nevyzaduje-se': { icon: CircleDashed, cls: 'text-muted' },
@@ -68,7 +68,7 @@ function SearchResults({ query, provider, onOpen }: { query: string; provider: A
                   </span>
                   <span className="num">relevance {h.score.toLocaleString('cs-CZ')}</span>
                 </div>
-                <p className="mt-1.5 text-sm text-slate-300">
+                <p className="mt-1.5 text-sm text-soft">
                   {h.highlights.map((s, i) => (s.match ? <mark key={i}>{s.text}</mark> : <span key={i}>{s.text}</span>))}
                 </p>
               </button>
@@ -95,7 +95,7 @@ function DocumentViewer({ doc, highlightedParagraph, onClose }: { doc: ArchiveDo
           ×
         </Button>
       </div>
-      <div className="mt-3 space-y-2 rounded-xl border border-line bg-[#0b1222] p-4 font-serif text-[15px] leading-relaxed text-slate-200">
+      <div className="mt-3 space-y-2 border border-line bg-bg p-4 text-[15px] leading-relaxed text-ink">
         {doc.paragraphs.map((p, i) => (
           <p key={i} className={cx(highlightedParagraph === i && 'rounded bg-warn/10 ring-1 ring-warn/40')}>
             {p}
@@ -125,7 +125,7 @@ function Checklist({ checks, added, onChange }: { checks: CheckResult[]; added: 
                   {c.label} <span className={cx('text-xs font-normal', S.cls)}>— {STATUS_LABEL[c.status]}</span>
                 </div>
                 <div className="text-xs text-muted">{c.basis}</div>
-                <div className="text-xs text-slate-400">{c.detail}</div>
+                <div className="text-xs text-muted">{c.detail}</div>
               </div>
             </li>
           )
@@ -134,7 +134,7 @@ function Checklist({ checks, added, onChange }: { checks: CheckResult[]; added: 
       {pending.length > 0 && (
         <div className="mt-4 space-y-2 border-t border-line pt-3">
           {pending.map((p) => (
-            <Button key={p.id} variant="primary" onClick={() => onChange([...added, p.id])} data-testid="add-missing">
+            <Button key={p.id} onClick={() => onChange([...added, p.id])} data-testid="add-missing">
               <FilePlus2 size={15} /> Doplnit připravený syntetický podklad: {p.title}
             </Button>
           ))}
@@ -182,7 +182,7 @@ export default function Archive() {
   return (
     <div className="space-y-5">
       <SectionTitle
-        icon={<FolderOpen size={18} className="text-primary" />}
+        icon={<FolderOpen size={18} className="text-muted" />}
         sub="Funkční demonstrace: fulltextové vyhledávání v dokumentech spisu, kontrola úplnosti podle modelového případu a doplnění chybějícího podkladu. Demonstrační vyhledávání a automatická kontrola — nejde o generativní AI."
       >
         Digitální stavební archiv
@@ -191,14 +191,14 @@ export default function Archive() {
       <Card className="p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Badge className="font-mono text-ink">{constructionCase.caseId}</Badge>
               <KindBadge k="synthetic" />
               <Badge>Demonstrační vyhledávání (MiniSearch + pravidla)</Badge>
             </div>
             <h3 className="mt-1.5 text-lg font-semibold">{constructionCase.title}</h3>
           </div>
-          <div className={cx('rounded-xl border px-3 py-2 text-sm', sum.complete ? 'border-primary/40 bg-primary/10 text-primary' : 'border-danger/40 bg-danger/10 text-danger')} data-testid="archive-status">
+          <div className={cx('border px-3 py-2 font-mono text-xs', sum.complete ? 'border-good/50 text-good' : 'border-danger/50 text-danger')} data-testid="archive-status">
             {sum.complete ? 'Podklady úplné — připraveno k posouzení úředníkem' : `Neúplné: ${sum.missingCount} chybějící podklad(y)`}
           </div>
         </div>
@@ -234,7 +234,7 @@ export default function Archive() {
         </div>
       </Card>
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      <div className="grid gap-4 *:min-w-0 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <div className="space-y-4">
           {submitted && <SearchResults query={submitted} provider={provider} onOpen={setOpenDoc} />}
 
@@ -242,13 +242,13 @@ export default function Archive() {
 
           <Card className="p-4">
             <h3 className="mb-2 font-semibold">Dokumenty ve spisu ({docs.length})</h3>
-            <ul className="grid gap-1.5 sm:grid-cols-2">
+            <ul className="grid gap-1.5 *:min-w-0 sm:grid-cols-2">
               {docs.map((d) => (
                 <li key={d.id}>
                   <button type="button" onClick={() => setOpenDoc({ id: d.id })} className="flex w-full items-center gap-2 rounded-lg border border-line px-2.5 py-2 text-left text-sm hover:border-info">
                     <FileText size={14} className="shrink-0 text-info" />
                     <span className="truncate">{d.title}</span>
-                    {added.includes(d.id) && <Badge className="ml-auto border-primary/30 text-primary">doplněno</Badge>}
+                    {added.includes(d.id) && <Badge className="ml-auto border-good/40 text-good">doplněno</Badge>}
                   </button>
                 </li>
               ))}
@@ -262,7 +262,7 @@ export default function Archive() {
             <h3 className="mb-2 flex items-center gap-2 font-semibold">
               <ShieldAlert size={16} className="text-warn" /> Co musí ověřit člověk
             </h3>
-            <ul className="list-disc space-y-1 pl-5 text-sm text-slate-300">
+            <ul className="list-disc space-y-1 pl-5 text-sm text-soft">
               {constructionCase.humanReview.map((h) => (
                 <li key={h}>{h}</li>
               ))}

@@ -10,10 +10,10 @@ import { Card, Help, KindBadge } from './ui.tsx'
 
 /** Název a barva kategorie priority. Pořadí určuje pořadí ve filtru. */
 export const CATEGORY: Record<PriorityCategory, { label: string; cls: string }> = {
-  vysoka: { label: 'Vysoká priorita přezkumu', cls: 'border-primary/40 bg-primary/10 text-primary' },
-  stredni: { label: 'Střední priorita', cls: 'border-info/40 bg-info/10 text-info' },
-  opatrna: { label: 'Opatrná priorita', cls: 'border-warn/40 bg-warn/10 text-warn' },
-  chranena: { label: 'Chráněná funkce', cls: 'border-danger/40 bg-danger/10 text-danger' },
+  vysoka: { label: 'Vysoká priorita přezkumu', cls: 'border-primary/50 text-primary' },
+  stredni: { label: 'Střední priorita', cls: 'border-info/40 text-info' },
+  opatrna: { label: 'Opatrná priorita', cls: 'border-warn/40 text-warn' },
+  chranena: { label: 'Chráněná funkce', cls: 'border-danger/40 text-danger' },
   nehodnoceno: { label: 'Nehodnoceno', cls: 'border-line bg-elevated text-muted' },
 }
 
@@ -39,7 +39,7 @@ export function ScoreBar({ entityId }: { entityId: string }) {
   const hi = range.high ?? 0
   return (
     <div className="space-y-1" title="Skóre priority přezkumu 0–100; interval odráží neznámá kritéria.">
-      <div className="flex items-center justify-between text-xs text-muted">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-muted">
         <span className="inline-flex items-center gap-1">
           Skóre priority <KindBadge k="political" />
         </span>
@@ -48,9 +48,9 @@ export function ScoreBar({ entityId }: { entityId: string }) {
           <span className="text-muted"> / 100 · pokrytí {formatPct(range.coverage, 0)}</span>
         </span>
       </div>
-      <div className="relative h-1.5 rounded-full bg-bg">
-        <div className="absolute inset-y-0 rounded-full bg-primary/30" style={{ left: `${lo}%`, width: `${Math.max(1, hi - lo)}%` }} />
-        <div className="absolute inset-y-0 left-0 rounded-full bg-primary" style={{ width: `${lo}%` }} />
+      <div className="relative h-1 bg-bg">
+        <div className="absolute inset-y-0 bg-ink/25" style={{ left: `${lo}%`, width: `${Math.max(1, hi - lo)}%` }} />
+        <div className="absolute inset-y-0 left-0 bg-ink" style={{ width: `${lo}%` }} />
       </div>
     </div>
   )
@@ -65,7 +65,7 @@ export function CriteriaEditor({ entityId }: { entityId: string }) {
       {political.criteria.map((c) => (
         <div key={c.key} className="grid grid-cols-[1fr_auto] items-start gap-2 text-xs">
           <div>
-            <div className="flex items-center gap-1 text-slate-300">
+            <div className="flex items-center gap-1 text-soft">
               {c.label} <Help text={c.help} />
               {overridden(c.key) && <span className="text-info">(upraveno)</span>}
             </div>
@@ -98,14 +98,14 @@ export function WeightsPanel() {
     <Card className="p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h3 className="flex items-center gap-2 font-semibold">
-          <Scale size={16} className="text-primary" /> Váhy kritérií priority <KindBadge k="political" />
+          <Scale size={16} className="text-muted" /> Váhy kritérií priority <KindBadge k="political" />
         </h3>
         <span className="text-xs text-muted">Součet {total} — váhy se normalizují podle aktuálního součtu.</span>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {political.criteria.map((c) => (
           <label key={c.key} className="text-xs">
-            <span className="flex items-center gap-1 text-slate-300">
+            <span className="flex items-center gap-1 text-soft">
               {c.label} <Help text={c.help} />
             </span>
             <div className="mt-1 flex items-center gap-2">
@@ -115,7 +115,7 @@ export function WeightsPanel() {
                 max={50}
                 value={scenario.weights[c.key] ?? 0}
                 onChange={(e) => update((s) => ({ ...s, weights: { ...s.weights, [c.key]: Number(e.target.value) } }))}
-                className="w-full accent-emerald-500"
+                className="w-full accent-primary"
                 aria-label={`Váha: ${c.label}`}
               />
               <span className="num w-10 text-right text-ink">{total ? formatPct((scenario.weights[c.key] ?? 0) / total, 0) : '—'}</span>

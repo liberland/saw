@@ -14,3 +14,16 @@ test('mobilní rozhraní: KPI, karty, navigace a archiv bez vodorovného posouv�
   await page.getByRole('button', { name: 'Hledat' }).click()
   await expect(page.getByTestId('archive-results').locator('mark').first()).toBeVisible()
 })
+
+test('žádná stránka na mobilu nepřetéká do strany', async ({ page }) => {
+  await page.goto('/#/vydaje')
+  await page.getByTestId('load-demo').click()
+  // Rozbalená karta s editorem je nejširší obsah aplikace; tabulka se musí posouvat uvnitř karty.
+  await page.getByRole('button', { name: 'Rozbalit detail: Národní sportovní agentura' }).click()
+  for (const id of ['vydaje', 'automatizace', 'nemovitosti', 'archiv', 'metodika']) {
+    await page.goto(`/#/${id}`)
+    await expect(page.locator('a[aria-current=page]')).toHaveAttribute('href', `#/${id}`)
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+    expect(overflow, id).toBeLessThanOrEqual(0)
+  }
+})

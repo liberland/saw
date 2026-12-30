@@ -95,7 +95,7 @@ export function ReformEditor({ reform }: { reform: Reform }) {
       </div>
       <QuickActions reform={reform} />
 
-      <div className="overflow-x-auto rounded-xl border border-line">
+      <div className="overflow-x-auto border border-line">
         <table className="w-full min-w-[520px] border-collapse">
           <thead>
             <tr className="bg-elevated/60 text-xs text-muted">
@@ -124,7 +124,7 @@ export function ReformEditor({ reform }: { reform: Reform }) {
               {open[g] &&
                 PARAM_DEFS.filter((d) => d.group === g).map((d) => (
                   <tr key={d.key} className="border-t border-line/50">
-                    <td className="px-2 py-1 text-slate-300">
+                    <td className="px-2 py-1 text-soft">
                       <span className="inline-flex items-center gap-1">
                         {d.label} {d.help && <Help text={d.help} />}
                       </span>
@@ -144,7 +144,7 @@ export function ReformEditor({ reform }: { reform: Reform }) {
           ))}
           <tbody>
             <tr className="border-t border-line">
-              <td className="px-2 py-1 text-slate-300">
+              <td className="px-2 py-1 text-soft">
                 <span className="inline-flex items-center gap-1">
                   Realizace roční úspory v 1. roce (%) <Help text="Jaká část ustálené čisté roční úspory se projeví už v prvním roce." />
                 </span>
@@ -156,7 +156,7 @@ export function ReformEditor({ reform }: { reform: Reform }) {
               ))}
             </tr>
             <tr className="border-t border-line/50">
-              <td className="px-2 py-1 text-slate-300">Jednorázové náklady vzniklé v 1. roce (%)</td>
+              <td className="px-2 py-1 text-soft">Jednorázové náklady vzniklé v 1. roce (%)</td>
               {VARIANTS.map((v) => (
                 <td key={v} className={cx('px-1 py-0.5', v === active && 'bg-primary/5')}>
                   <PctInput label={`Jednorázové náklady v 1. roce, ${VARIANT_LABEL[v]}`} value={reform.params[v].firstYearOneOffShare} onChange={(x) => setShare(v, 'firstYearOneOffShare', x)} />
@@ -190,7 +190,7 @@ export function ReformEditor({ reform }: { reform: Reform }) {
               {VARIANTS.map((v) => (
                 <td key={v} className="px-2 py-1 text-right">
                   {results[v].complete ? (
-                    <span className="text-primary">úplný</span>
+                    <span className="text-good">úplný</span>
                   ) : (
                     <span className="text-warn" title={results[v].unknownFields.join(', ')}>
                       neznámé: {results[v].unknownFields.length}

@@ -154,30 +154,33 @@ function ScenarioTools({ onMessage }: { onMessage: (message: Message) => void })
   )
 }
 
-/** Odkazy na stránky. Číslo u odkazu je klávesa, která na stránku přepne. */
+/** Lišta s odkazy na stránky; při posouvání zůstává nahoře. Číslo u odkazu je klávesa, která na stránku přepne. */
 function Navigation({ page }: { page: PageId }) {
   return (
-    <nav aria-label="Hlavní navigace" className="mt-4 flex gap-1 overflow-x-auto rounded-2xl border border-line bg-surface/70 p-1">
-      {PAGES.map((p, i) => {
-        const Icon = p.icon
-        const active = p.id === page
-        return (
-          <a
-            key={p.id}
-            href={`#/${p.id}`}
-            aria-current={active ? 'page' : undefined}
-            className={cx(
-              'flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-sm transition-colors',
-              active ? 'bg-elevated text-ink ring-1 ring-line' : 'text-muted hover:bg-elevated/50 hover:text-ink',
-            )}
-          >
-            <Icon size={16} className={active ? 'text-primary' : ''} aria-hidden />
-            {p.label}
-            <kbd className="pres-hide hidden rounded border border-line px-1 text-[10px] text-slate-500 lg:inline">{i + 1}</kbd>
-          </a>
-        )
-      })}
-    </nav>
+    <div className="sticky top-0 z-40 border-b border-line bg-bg/93 backdrop-blur-[10px]">
+      <nav aria-label="Hlavní navigace" className="mx-auto flex max-w-[1240px] items-center gap-6 overflow-x-auto px-4 sm:px-10">
+        <Axe size={20} className="shrink-0 text-primary" aria-hidden />
+        {PAGES.map((p, i) => {
+          const Icon = p.icon
+          const active = p.id === page
+          return (
+            <a
+              key={p.id}
+              href={`#/${p.id}`}
+              aria-current={active ? 'page' : undefined}
+              className={cx(
+                'flex h-14 shrink-0 items-center gap-2 border-b-2 text-[13px] font-medium transition-colors',
+                active ? 'border-primary text-primary' : 'border-transparent text-soft hover:text-primary',
+              )}
+            >
+              <Icon size={16} aria-hidden />
+              {p.label}
+              <kbd className="pres-hide hidden font-mono text-[10px] text-muted lg:inline">{i + 1}</kbd>
+            </a>
+          )
+        })}
+      </nav>
+    </div>
   )
 }
 
@@ -213,11 +216,10 @@ function ScenarioResults() {
               value: v,
               label: VARIANT_LABEL[v],
               title: 'Alternativní modelové předpoklady, nikoliv statistický interval',
-              tone: v === 'low' ? 'text-warn' : v === 'high' ? 'text-primary' : 'text-info',
             }))}
           />
         </div>
-        <span className="truncate text-xs text-slate-500">Aktivní scénář: {scenario.name}</span>
+        <span className="truncate text-xs text-muted">Aktivní scénář: {scenario.name}</span>
       </div>
       <KpiBar />
     </section>
@@ -232,41 +234,40 @@ export default function App() {
   const Page = PAGES.find((p) => p.id === page)!.C
 
   return (
-    <div className="mx-auto max-w-[1440px] px-3 pb-16 sm:px-6">
-      <header className="pt-5">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-primary to-info text-[#04130d] shadow-lg shadow-primary/20">
-              <Axe size={24} strokeWidth={2.4} />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Česká motorová pila</h1>
-              <p className="text-sm text-muted">Méně byrokracie. Lepší služby. Každá koruna dohledatelná.</p>
-            </div>
+    <>
+      <Navigation page={page} />
+      <div className="mx-auto max-w-[1240px] px-4 pb-16 sm:px-10">
+        <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5 pb-4 pt-8 sm:pt-12">
+          <div>
+            <p className="pres-hide mb-4 flex items-center gap-4 text-[10.5px] font-semibold uppercase tracking-[0.2em] text-primary">
+              <span aria-hidden className="h-[3px] w-12 shrink-0 bg-primary" /> Neoficiální simulátor reformy státu
+            </p>
+            <h1 className="font-display text-[clamp(36px,5.4vw,56px)] font-medium leading-none tracking-[-0.01em]">Česká motorová pila</h1>
+            <p className="mt-3 text-lg text-soft">Méně byrokracie. Lepší služby. Každá koruna dohledatelná.</p>
           </div>
-          <ScenarioTools onMessage={setMessage} />
-          <Button variant={presentation ? 'primary' : 'ghost'} onClick={() => setPresentation((p) => !p)} title="Prezentační režim (klávesa P)">
-            {presentation ? <Minimize2 size={15} /> : <Maximize2 size={15} />} {presentation ? 'Ukončit prezentaci' : 'Prezentace'}
-          </Button>
-        </div>
-        <p className="pres-hide mt-2 text-xs text-slate-500">
+          <div className="flex flex-wrap items-center gap-2">
+            <ScenarioTools onMessage={setMessage} />
+            <Button onClick={() => setPresentation((p) => !p)} aria-pressed={presentation} title="Prezentační režim (klávesa P)">
+              {presentation ? <Minimize2 size={15} /> : <Maximize2 size={15} />} {presentation ? 'Ukončit prezentaci' : 'Prezentace'}
+            </Button>
+          </div>
+        </header>
+        <p className="pres-hide max-w-[80ch] text-xs text-muted">
           Neoficiální analytický nástroj podle konceptu Víta Jedličky. Není aplikací vlády ČR ani Ministerstva financí. Historická data: státní závěrečný účet 2025.
         </p>
 
-        <Navigation page={page} />
-      </header>
+        {message && <MessageBar message={message} onClose={() => setMessage(null)} />}
 
-      {message && <MessageBar message={message} onClose={() => setMessage(null)} />}
+        <ScenarioResults />
 
-      <ScenarioResults />
-
-      <main className="mt-6">
-        <Page />
-      </main>
-      <footer className="mt-12 border-t border-line pt-4 text-xs text-slate-500">
-        Česká motorová pila — neoficiální nástroj. Politicky odvážný, účetně konzervativní. Výpočty běží lokálně v prohlížeči. Klávesy: 1–5 sekce, P
-        prezentace.
-      </footer>
-    </div>
+        <main className="mt-6">
+          <Page />
+        </main>
+        <footer className="mt-16 border-t-[3px] border-primary pt-4 text-xs text-muted">
+          Česká motorová pila — neoficiální nástroj. Politicky odvážný, účetně konzervativní. Výpočty běží lokálně v prohlížeči. Klávesy: 1–5 sekce, P
+          prezentace.
+        </footer>
+      </div>
+    </>
   )
 }
