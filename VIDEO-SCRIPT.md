@@ -1,6 +1,6 @@
 # Scénář videa (60–90 s) — Česká motorová pila
 
-Natáčí se **skutečná běžící aplikace** (https://liberlandlimited.com/saw/ nebo `offline/ceska-motorova-pila.html`), rozlišení 1920×1080, prezentační režim (klávesa **P**). Před natáčením: tlačítko **Výchozí** → nulový stav.
+Natáčí se **skutečná běžící aplikace** (https://saw.ll.land nebo `offline/ceska-motorova-pila.html`), rozlišení 1920×1080, prezentační režim (klávesa **P**). Před natáčením: tlačítko **Výchozí** → nulový stav.
 
 | Čas | Obraz | Komentář (voice-over) |
 |---|---|---|

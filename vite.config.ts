@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 
-// Relativní base: stejný build funguje na liberlandlimited.com/saw/ i lokálně.
+// Relativní base: stejný build funguje na saw.ll.land, v libovolné podsložce i lokálně.
 // Režim "offline" vytvoří jediný soubor HTML použitelný bez serveru a bez internetu.
 export default defineConfig(({ mode }) => ({
   base: './',

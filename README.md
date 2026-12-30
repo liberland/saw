@@ -6,7 +6,7 @@ Neoficiální interaktivní simulátor reformy českého státu podle konceptu V
 
 > Politicky odvážný, účetně konzervativní. Nejde o generátor fiktivních úspor, ale o transparentní model nad skutečnými daty státního závěrečného účtu 2025. Nejde o aplikaci vlády ČR ani Ministerstva financí.
 
-- Online: **https://liberlandlimited.com/saw/** (po sloučení do `master` ji nasadí workflow GitHub Pages tohoto repozitáře)
+- Online: **https://saw.ll.land** (nasazuje ji GitHub Pages po každém pushi do `main`)
 - Offline záloha: [`offline/ceska-motorova-pila.html`](offline/) — jediný soubor, funguje bez internetu
 
 ## Co aplikace umí
@@ -30,7 +30,7 @@ React 19 · TypeScript (strict) · Vite 8 · Tailwind CSS 4 · Lucide · Zod 4 �
 Vyžaduje Node.js ≥ 22.18 (skripty v `scripts/` jsou TypeScript spouštěný přímo Node.js).
 
 ```bash
-cd ceska-motorova-pila
+git clone https://github.com/liberland/saw && cd saw
 npm ci
 npm run dev            # vývojový server
 npm run build          # produkční build → dist/
@@ -79,7 +79,7 @@ offline/         jednosouborová záloha + serve.mjs
 
 ## Nasazení
 
-Workflow `.github/workflows/deploy-pages.yml` (push do `master`) spustí `npm ci`, validaci dat, jednotkové testy a build a výsledek `dist/` publikuje na `liberlandlimited.com/saw/`. Build používá relativní cesty a hash routing, takže funguje v libovolné podsložce bez přepisovacích pravidel. Stránka nese `noindex` až do veřejného spuštění. Workflow `saw-ci.yml` spouští `npm run check` (včetně e2e) u pull requestů.
+Workflow `.github/workflows/pages.yml` (push do `main`) spustí `npm ci`, validaci dat, jednotkové testy a build a výsledek `dist/` publikuje na `saw.ll.land` (vlastní doména je nastavena v Settings → Pages; v zóně ll.land na ni vede CNAME `saw` → `liberland.github.io.`). Build používá relativní cesty a hash routing, takže funguje v libovolné podsložce bez přepisovacích pravidel. Stránka nese `noindex` až do veřejného spuštění. Workflow `ci.yml` spouští `npm run check` (včetně e2e) u pull requestů.
 
 GitHub Pages je **veřejný hosting bez přístupové kontroly**. Pokud by bylo potřeba neveřejné stagingové prostředí, doporučené řešení je Cloudflare Pages + Cloudflare Access (pozor: ochrana preview nasazení nechrání hlavní adresu `*.pages.dev`; je nutné chránit i aliasy větví a vlastní doménu). Nevkládejte tajné klíče do frontendu.
 
