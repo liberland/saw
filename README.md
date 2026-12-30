@@ -138,6 +138,31 @@ IMPORT ZÁVĚREČNÉHO ÚČTU                                     [scripts/impor
 - **Prodej budovy není roční úspora.** Jednorázový výnos se drží odděleně, aby nešel zaměnit s trvalým efektem.
 - **Import raději selže.** PDF nemá strojově čitelné tabulky a čísla v něm jsou oddělená jen mezerami. Správnost rozdělení proto potvrzují procenta uvedená ve zdroji; když nesedí, import skončí.
 
+## Testy
+
+```bash
+npm test               # jednotkové testy: pár vteřin, bez sítě
+npm run test:e2e       # aplikace v prohlížeči: asi 20 vteřin, vyžaduje npm run build a build:offline
+npm run check          # úplná kontrola: data, typy, lint, oboje testy i sestavení
+```
+
+GitHub spouští `npm run check` u každého pull requestu a jednotkové testy před každým nasazením. Když selžou, nová verze se nezveřejní.
+
+| Soubor | Co hlídá |
+|---|---|
+| `tests/calculation.test.ts` | Výpočet scénáře jako celek, výchozí stav bez úspor, testovací model se známým výsledkem |
+| `tests/reform.test.ts` | Jedna reforma: strop podle skutečných výdajů, první rok, upozornění; prodeje budov |
+| `tests/duplication.test.ts` | Zákaz dvojího započtení (pravidla D1–D4) |
+| `tests/automation.test.ts`, `tests/desu.test.ts` | Hodiny nejsou koruny, převod úřadu = 0 Kč, skóre priority |
+| `tests/changes.test.ts` | Úpravy scénáře uživatelem, hledání a řazení kapitol |
+| `tests/io.test.ts`, `tests/csv.test.ts` | Export, odmítnutí poškozeného importu, obsah CSV a ochrana proti vzorcům |
+| `tests/archive.test.ts`, `tests/archive-rules.test.ts` | Vyhledávání ve spisu a každý druh kontroly úplnosti |
+| `tests/format.test.ts` | Zápis částek a čtení vstupu v milionech |
+| `tests/import.test.ts` | Import přečte přesně uložená data a při závadě skončí bez zápisu |
+| `tests/*.spec.ts` | Celá aplikace v prohlížeči, na mobilu a offline soubor bez sítě |
+
+**Netestuje se:** skutečné PDF ministerstva a stahování z mf.gov.cz (import se zkouší na náhradních tabulkách), správnost redakčních popisů a právních textů a vzhled stránek.
+
 ## Stack
 
 React 19 · TypeScript (strict) · Vite 8 · Tailwind CSS 4 · Lucide · Zod 4 · MiniSearch · Vitest · Playwright · písmo Inter (lokálně). Bez backendu a bez placených API — výpočetní jádro běží v prohlížeči.
@@ -153,17 +178,6 @@ npm run dev            # vývojový server
 npm run build          # produkční build → dist/
 npm run build:offline  # jednosouborová offline verze → offline/ceska-motorova-pila.html
 npm run preview        # náhled produkčního buildu
-```
-
-## Testy a kontroly
-
-```bash
-npm run validate:data  # schémata, SHA-256 dle manifestu, křížová kontrola se zadáním, konzistence
-npm run typecheck
-npm run lint
-npm test               # Vitest — výpočetní jádro, deduplikace, DESÚ, import/export, archiv
-npm run test:e2e       # Playwright — desktop, mobil, offline soubor bez sítě (vyžaduje build)
-npm run check          # vše výše + oba buildy
 ```
 
 ## Aktualizace dat
