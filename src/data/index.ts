@@ -1,4 +1,8 @@
-// Načtení a validace verzovaných dat. Oficiální data se nikdy nepřepisují uživatelským scénářem.
+// Načtení dat (schéma v README, krok 1).
+//
+// JSON soubory se při sestavení stanou součástí aplikace. Při startu se ověří proti schématům
+// (poškozená data aplikaci zastaví hned, ne až chybným výsledkem) a spojí do jednotných položek,
+// se kterými pracuje zbytek programu. Oficiální data se nikdy nepřepisují uživatelským scénářem.
 import budgetJson from '../../data/official/budget-2025.json'
 import payrollJson from '../../data/official/payroll-2025.json'
 import programmesJson from '../../data/official/programmes-2025.json'
@@ -20,6 +24,8 @@ import {
 } from '../schemas/data.ts'
 import type { BudgetNode, PropertyValues } from '../engine/types.ts'
 
+// --- Ověření souborů proti schématům ---
+
 export const budget = budgetFile.parse(budgetJson)
 export const payroll = payrollFile.parse(payrollJson)
 export const programmes = programmesFile.parse(programmesJson).programmes
@@ -31,6 +37,9 @@ export const constructionCase = constructionCaseFile.parse(caseJson)
 export const sources = sourcesJson.sources
 export const manifest = manifestJson
 
+// --- Položky rozpočtu ---
+
+/** Kapitola, její dotační program, její organizační složka, nebo vymyšlená testovací položka. */
 export type EntityKind = 'chapter' | 'programme' | 'orgUnit' | 'synthetic'
 
 export interface SourceLink {
@@ -38,6 +47,7 @@ export interface SourceLink {
   url: string
 }
 
+/** Položka rozpočtu složená z oficiálních čísel a redakčního popisu instituce. */
 export interface Entity {
   id: string
   kind: EntityKind
@@ -59,8 +69,16 @@ export interface Entity {
   group: string
 }
 
+/** Redakční popis instituce; u některých položek chybí, proto se níže doplňují výchozí hodnoty. */
 const info = (id: string) => institutions.institutions[id]
 
+/** Odkaz na tabulku a stranu závěrečného účtu, ze které číslo pochází. */
+const sourceLink = ({ source }: { source: { table: string; page: number; url: string } }): SourceLink => ({
+  label: `${source.table}, s. ${source.page}`,
+  url: source.url,
+})
+
+/** Kapitoly: výdaje z tabulky 7, platy z tabulky 11 a počty zaměstnanců z tabulky 10. */
 const chapters: Entity[] = budget.chapters.map((c) => {
   const pay = payroll.chapters.find((p) => p.chapterCode === c.chapterCode)
   const emp = payroll.employees.find((p) => p.chapterCode === c.chapterCode)
@@ -80,19 +98,17 @@ const chapters: Entity[] = budget.chapters.map((c) => {
       ...programmes.filter((p) => p.parentId === c.id).map((p) => p.id),
       ...payroll.orgUnits.filter((o) => o.chapterCode === c.chapterCode).map((o) => o.id),
     ],
-    sources: [
-      { label: `${c.source.table}, s. ${c.source.page}`, url: c.source.url },
-      ...(pay ? [{ label: `${pay.source.table}, s. ${pay.source.page}`, url: pay.source.url }] : []),
-      ...(emp ? [{ label: `${emp.source.table}, s. ${emp.source.page}`, url: emp.source.url }] : []),
-    ],
+    sources: [c, pay, emp].filter((record) => record !== undefined).map(sourceLink),
     agendas: i?.agendas ?? '',
     legalConstraints: i?.legalConstraints ?? '',
+    // Bez popisu se agenda opatrně považuje za povinnou ze zákona, aby se zobrazilo upozornění.
     legallyMandatory: i?.legallyMandatory ?? true,
     protectedFunction: i?.protectedFunction ?? false,
     group: i?.group ?? 'ustredni-urad',
   }
 })
 
+/** Dotační programy. Jejich výdaje jsou už součástí výdajů kapitoly. */
 const programmeEntities: Entity[] = programmes.map((p) => {
   const i = info(p.id)
   return {
@@ -107,7 +123,7 @@ const programmeEntities: Entity[] = programmes.map((p) => {
     employees: null,
     parentId: p.parentId,
     children: [],
-    sources: [{ label: `${p.source.table}, s. ${p.source.page}`, url: p.source.url }],
+    sources: [sourceLink(p)],
     agendas: i?.agendas ?? '',
     legalConstraints: i?.legalConstraints ?? '',
     legallyMandatory: i?.legallyMandatory ?? false,
@@ -116,6 +132,7 @@ const programmeEntities: Entity[] = programmes.map((p) => {
   }
 })
 
+/** Organizační složky (jen DESÚ). Známe jejich platy, ne celkové výdaje. */
 const orgUnitEntities: Entity[] = payroll.orgUnits.map((o) => {
   const i = info(o.id)
   return {
@@ -130,7 +147,7 @@ const orgUnitEntities: Entity[] = payroll.orgUnits.map((o) => {
     employees: null,
     parentId: `kap-${o.chapterCode}`,
     children: [],
-    sources: [{ label: `${o.source.table}, s. ${o.source.page}`, url: o.source.url }],
+    sources: [sourceLink(o)],
     agendas: i?.agendas ?? '',
     legalConstraints: i?.legalConstraints ?? '',
     legallyMandatory: true,
@@ -139,6 +156,7 @@ const orgUnitEntities: Entity[] = payroll.orgUnits.map((o) => {
   }
 })
 
+/** Položka mimo skutečný rozpočet, na kterou míří testovací model. */
 const syntheticEntity: Entity = {
   id: 'syn-model',
   kind: 'synthetic',
@@ -160,9 +178,11 @@ const syntheticEntity: Entity = {
 }
 
 export const entities: Entity[] = [...chapters, ...programmeEntities, ...orgUnitEntities, syntheticEntity]
+/** Položka podle ID, např. „kap-334“, „prog-Z3408“ nebo „org-desu“. */
 export const entityById: Record<string, Entity> = Object.fromEntries(entities.map((e) => [e.id, e]))
 export const chapterEntities = chapters
 
+/** Zúží položky na to, co potřebuje výpočetní jádro. */
 export function toBudgetNodes(list: Entity[]): Record<string, BudgetNode> {
   return Object.fromEntries(
     list.map((e) => [
@@ -185,6 +205,9 @@ export function toBudgetNodes(list: Entity[]): Record<string, BudgetNode> {
 }
 export const budgetNodes = toBudgetNodes(entities)
 
+// --- Odvozené hodnoty ---
+
+/** Výchozí ceny a náklady nemovitostí; uživatel je ve scénáři může změnit. */
 export const defaultPropertyValues: Record<string, PropertyValues> = Object.fromEntries(
   propertiesData.properties.map((p) => [
     p.id,
@@ -198,6 +221,7 @@ export const defaultPropertyValues: Record<string, PropertyValues> = Object.from
   ]),
 )
 
+/** Celostátní údaj pro srovnání (příjmy, výdaje, saldo). */
 export const contextValue = (id: string) => budget.context.find((c) => c.id === id)!
 
 /** Součty vzorku. Platy organizačních složek jsou součástí platů kapitol, proto se nepřičítají. */

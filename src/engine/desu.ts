@@ -1,8 +1,9 @@
 // Případ DESÚ → Úřad rozvoje území ČR (zákon č. 215/2026 Sb., čl. II).
 // Pouhý převod agendy, zaměstnanců a majetku nesmí vytvořit úsporu.
-import { emptyParams, roundKc } from './calculate.ts'
-import { VARIANTS, type Reform, type ReformParams, type Variant } from './types.ts'
+import { roundKc, zeroValues } from './calculate.ts'
+import { forEachVariant, type Reform, type ReformParams } from './types.ts'
 
+/** Co uživatel nastaví na kartě DESÚ. */
 export interface DesuInput {
   included: boolean
   /** Explicitní snížení kapacity převáděných zaměstnanců (0–1). */
@@ -13,22 +14,25 @@ export interface DesuInput {
   transitionCosts: number | null
 }
 
+/** Výchozí stav: pouhý převod ze zákona s neznámými náklady přechodu. */
 export function defaultDesu(): DesuInput {
   return { included: false, capacityReduction: 0, extraBudgetReduction: 0, transitionCosts: null }
 }
 
+/**
+ * Převede kartu DESÚ na reformu pro souhrnný scénář.
+ * `payroll2025` jsou skutečné platy DESÚ v Kč. Bez snížení kapacity vyjde úspora přesně 0 Kč.
+ */
 export function desuToReform(payroll2025: number, d: DesuInput): Reform {
   const make = (): ReformParams => {
-    const p = emptyParams()
-    const v = { ...p.values }
-    for (const k of Object.keys(v) as (keyof typeof v)[]) v[k] = 0
+    const values = zeroValues()
     // Agenda i zaměstnanci odcházejí z DESÚ (hrubě) a pokračují v nástupnické instituci.
-    v.payroll = payroll2025
-    v.retainedStaff = payroll2025 - roundKc(payroll2025 * Math.min(1, Math.max(0, d.capacityReduction)))
-    v.otherRecurring = Math.max(0, d.extraBudgetReduction)
+    values.payroll = payroll2025
+    values.retainedStaff = payroll2025 - roundKc(payroll2025 * Math.min(1, Math.max(0, d.capacityReduction)))
+    values.otherRecurring = Math.max(0, d.extraBudgetReduction)
     // Neznámé náklady přechodu zůstávají neznámé.
-    v.reorganization = d.transitionCosts
-    return { values: v, firstYearRecurringShare: 1, firstYearOneOffShare: 1 }
+    values.reorganization = d.transitionCosts
+    return { values, firstYearRecurringShare: 1, firstYearOneOffShare: 1 }
   }
   return {
     id: 'desu-transfer',
@@ -39,6 +43,6 @@ export function desuToReform(payroll2025: number, d: DesuInput): Reform {
     legalPlan:
       'Zákon č. 215/2026 Sb., čl. II: DESÚ zaniká 31. 12. 2026; působnost, zaměstnanci, majetek a závazky přecházejí na Úřad rozvoje území ČR.',
     note: 'Personální a provozní výdaje převáděné agendy pokračují v nástupnické instituci.',
-    params: Object.fromEntries(VARIANTS.map((v) => [v, make()])) as Record<Variant, ReformParams>,
+    params: forEachVariant(make),
   }
 }

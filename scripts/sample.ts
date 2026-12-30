@@ -4,6 +4,7 @@ export const SAMPLE_CHAPTERS = [
   374, 375, 377, 378, 381,
 ] as const
 
+/** `page` je strana PDF, na které je řádek programu. */
 export const SAMPLE_PROGRAMMES = [
   { chapter: 334, code: 'Z3409', name: 'Podpora festivalů profesionálního umění', page: 58 },
   { chapter: 334, code: 'Z3408', name: 'Kulturní aktivity', page: 58 },
@@ -13,11 +14,13 @@ export const SAMPLE_PROGRAMMES = [
   { chapter: 315, code: 'Z1509', name: 'Příspěvek zoologickým zahradám', page: 54 },
 ] as const
 
+/** `match` je začátek názvu, podle kterého se řádek v tabulce najde. */
 export const SAMPLE_ORG_UNITS = [
   { chapter: 327, id: 'org-desu', match: 'Dopravní a energetický stavební', name: 'Dopravní a energetický stavební úřad', page: 44 },
 ] as const
 
 export const SZU_PDF_URL = 'https://mf.gov.cz/assets/attachments/2026-04-30_G-Tabulkova-cast.pdf'
 export const SZU_DOCUMENT = 'Tabulková část k návrhu státního závěrečného účtu České republiky za rok 2025 (MF ČR, 30. 4. 2026)'
+/** Stránka, ze které na PDF vede odkaz. Skripty ji nepoužívají. */
 export const SZU_LANDING =
   'https://mf.gov.cz/cs/rozpoctova-politika/statni-rozpocet/plneni-statniho-rozpoctu/2025/vladni-navrh-statniho-zaverecneho-uctu-ceske-repub-63848'

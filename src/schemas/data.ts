@@ -2,9 +2,14 @@
 // aby je mohl použít i validační skript v Node.
 import { z } from 'zod'
 
+/** Částka v celých Kč. */
 export const kc = z.number().int({ message: 'Částka musí být v celých Kč.' })
+/** Částka, která nemusí být známá. */
 export const maybeKc = kc.nullable()
 
+// --- Oficiální data (data/official/, vytváří je scripts/import-szu.ts) ---
+
+/** Kde přesně číslo ve zdrojovém PDF stojí. */
 export const sourceRef = z.object({
   url: z.url(),
   document: z.string().min(1),
@@ -13,6 +18,7 @@ export const sourceRef = z.object({
   column: z.string().min(1),
 })
 
+/** Co má společné každý oficiální údaj. */
 const officialBase = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/i),
   referenceYear: z.literal(2025),
@@ -40,6 +46,7 @@ export const budgetFile = z.object({
   chapters: z.array(chapterRecord).min(1),
 })
 
+/** Údaj podřízený kapitole. */
 export const childRecord = officialBase.extend({
   chapterCode: z.number().int(),
   parentId: z.string().min(1),
@@ -55,13 +62,17 @@ export const programmeRecord = childRecord.extend({
 })
 export const programmesFile = z.object({ programmes: z.array(programmeRecord) })
 
+// --- Předpoklady (data/assumptions/) ---
+
 export const criterionKey = z.enum(['legalNecessityLow', 'citizenImpactLow', 'duplication', 'poorResults', 'cheaperAlternative'])
 export type CriterionKey = z.infer<typeof criterionKey>
+/** Známka 0–5; null = neznámé hodnocení. */
 export const score = z.number().min(0).max(5).nullable()
 
 export const priorityCategory = z.enum(['vysoka', 'stredni', 'opatrna', 'chranena', 'nehodnoceno'])
 export type PriorityCategory = z.infer<typeof priorityCategory>
 
+/** Politické hodnocení jedné instituce. */
 export const assessment = z.object({
   category: priorityCategory,
   categoryReason: z.string(),
@@ -84,6 +95,7 @@ export const politicalProfileFile = z.object({
   ),
 })
 
+/** Redakční popisy institucí a příznaky, ze kterých vznikají právní upozornění. */
 export const institutionsFile = z.object({
   kind: z.literal('editorial'),
   note: z.string(),
@@ -99,6 +111,8 @@ export const institutionsFile = z.object({
     }),
   ),
 })
+
+// --- Vymyšlená demonstrační data (data/synthetic/) ---
 
 export const propertyRecord = z.object({
   id: z.string(),
@@ -119,6 +133,7 @@ export const propertyRecord = z.object({
 export type PropertyRecord = z.infer<typeof propertyRecord>
 export const propertiesFile = z.object({ kind: z.literal('synthetic'), note: z.string(), properties: z.array(propertyRecord) })
 
+/** `facts` jsou údaje z dokumentu, se kterými pracuje kontrola úplnosti. */
 const archiveDoc = z.object({
   id: z.string(),
   type: z.string(),
@@ -128,6 +143,7 @@ const archiveDoc = z.object({
   facts: z.record(z.string(), z.string()),
   paragraphs: z.array(z.string()).min(1),
 })
+/** Celý ukázkový spis: dokumenty, kontrolní seznam a nastavení vyhledávání. */
 export const constructionCaseFile = z.object({
   kind: z.literal('synthetic'),
   caseId: z.string(),

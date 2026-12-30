@@ -1,15 +1,22 @@
 // Schéma uživatelského scénáře pro uložení, export a import (verzované).
+// Stejným schématem se kontroluje i scénář uložený v prohlížeči. Horní meze (délky textů, počty
+// položek) brání tomu, aby cizí nebo poškozený soubor aplikaci zahltil.
 import { z } from 'zod'
 import { PARAM_KEYS, type ParamKey } from '../engine/types.ts'
 import { criterionKey } from './data.ts'
 
+/** Označení typu souboru. Jiné soubory JSON import odmítne. */
 export const SCENARIO_SCHEMA = 'ceska-motorova-pila/scenario'
+/** Zvyšte při každé změně, po které by starší soubory nešlo správně načíst. */
 export const SCENARIO_SCHEMA_VERSION = 1
 
+/** Celé Kč, nebo null pro neznámou hodnotu. */
 const kcN = z.number().int().nullable()
+/** Podíl 0–1. */
 const share = z.number().min(0).max(1)
 const variant = z.enum(['low', 'mid', 'high'])
 
+/** Všechny položky reformy; .strict() níže odmítne chybějící i přebytečné. */
 const valuesShape = Object.fromEntries(PARAM_KEYS.map((k) => [k, kcN])) as Record<ParamKey, typeof kcN>
 
 export const reformParamsSchema = z.object({
@@ -37,6 +44,7 @@ export const propertyValuesSchema = z.object({
   avoidedOperatingAnnual: kcN,
 })
 
+/** Celý scénář: všechno, co uživatel může v aplikaci nastavit. */
 export const scenarioSchema = z.object({
   name: z.string().max(200),
   variant,
@@ -79,6 +87,7 @@ export const scenarioSchema = z.object({
   }),
 })
 
+/** Exportovaný soubor: scénář s údaji o verzi schématu a dat. */
 export const scenarioFileSchema = z.object({
   schema: z.literal(SCENARIO_SCHEMA),
   schemaVersion: z.literal(SCENARIO_SCHEMA_VERSION),

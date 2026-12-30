@@ -1,11 +1,15 @@
+// Stránka „Stavební archiv“: hledání ve spisu, prohlížeč dokumentů a kontrola úplnosti podkladů.
+// Spis je vymyšlený; doplněné podklady se pamatují jen v prohlížeči návštěvníka.
 import { AlertCircle, CheckCircle2, CircleDashed, FilePlus2, FileText, FolderOpen, RotateCcw, Search, ShieldAlert, UserCheck, XCircle } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Badge, Button, Callout, Card, KindBadge, SectionTitle, SourceLink, cx } from '../components/ui.tsx'
 import { constructionCase } from '../data/index.ts'
-import { makeSearchProvider, type ArchiveDocument } from '../archive/search.ts'
-import { checkCompleteness, STATUS_LABEL, summarize, type CheckStatus } from '../archive/completeness.ts'
+import { makeSearchProvider, type ArchiveDocument, type ArchiveSearchProvider } from '../archive/search.ts'
+import { checkCompleteness, STATUS_LABEL, summarize, type CheckResult, type CheckStatus } from '../archive/completeness.ts'
 
+/** Klíč v localStorage se seznamem ID doplněných dokumentů. */
 const STORAGE = 'ceska-motorova-pila/archive/v1'
+/** Ikona a barva podle výsledku kontroly. */
 const STATUS_ICON: Record<CheckStatus, { icon: typeof CheckCircle2; cls: string }> = {
   splneno: { icon: CheckCircle2, cls: 'text-primary' },
   chybi: { icon: XCircle, cls: 'text-danger' },
@@ -14,6 +18,7 @@ const STATUS_ICON: Record<CheckStatus, { icon: typeof CheckCircle2; cls: string 
   'k-overeni': { icon: UserCheck, cls: 'text-warn' },
 }
 
+/** Doplněné dokumenty z minulé návštěvy; poškozený záznam = žádné. */
 function loadAdded(): string[] {
   try {
     const v = JSON.parse(localStorage.getItem(STORAGE) ?? '[]')
@@ -23,11 +28,134 @@ function loadAdded(): string[] {
   }
 }
 
+/** Dokument otevřený v prohlížeči a případně odstavec, na který vedl výsledek hledání. */
+interface OpenDocument {
+  id: string
+  para?: number
+}
+
+/** Nalezené odstavce a vysvětlení, podle čeho se hledalo. */
+function SearchResults({ query, provider, onOpen }: { query: string; provider: ArchiveSearchProvider; onOpen: (doc: OpenDocument) => void }) {
+  const hits = useMemo(() => provider.search(query), [provider, query])
+  const { expandedTerms, appliedRules } = useMemo(() => provider.explain(query), [provider, query])
+  return (
+    <Card className="p-4" data-testid="archive-results">
+      <h3 className="mb-1 font-semibold">
+        Výsledky pro „{query}“ <span className="text-sm font-normal text-muted">({hits.length})</span>
+      </h3>
+      <p className="mb-3 text-xs text-muted">
+        Hledané kmeny slov (vč. synonym): {expandedTerms.join(', ') || '—'}
+        {appliedRules.map((r) => (
+          <span key={r.id} className="block text-info">
+            Pravidlo: {r.explanation}
+          </span>
+        ))}
+      </p>
+      {hits.length === 0 ? (
+        <p className="text-sm text-muted">Nic nenalezeno. Zkuste jiná slova — pokud podklad ve spisu chybí, ukáže to kontrola úplnosti.</p>
+      ) : (
+        <ol className="space-y-2">
+          {hits.map((h) => (
+            <li key={`${h.docId}-${h.paragraphIndex}`}>
+              <button
+                type="button"
+                onClick={() => onOpen({ id: h.docId, para: h.paragraphIndex })}
+                className="w-full rounded-xl border border-line bg-bg/40 p-3 text-left hover:border-info"
+              >
+                <div className="flex items-center justify-between gap-2 text-xs text-muted">
+                  <span className="flex items-center gap-1.5 font-medium text-ink">
+                    <FileText size={14} className="text-info" /> {h.docTitle} <span className="font-mono text-muted">{h.docId}</span>
+                  </span>
+                  <span className="num">relevance {h.score.toLocaleString('cs-CZ')}</span>
+                </div>
+                <p className="mt-1.5 text-sm text-slate-300">
+                  {h.highlights.map((s, i) => (s.match ? <mark key={i}>{s.text}</mark> : <span key={i}>{s.text}</span>))}
+                </p>
+              </button>
+            </li>
+          ))}
+        </ol>
+      )}
+    </Card>
+  )
+}
+
+/** Celý text dokumentu se zvýrazněným odstavcem. */
+function DocumentViewer({ doc, highlightedParagraph, onClose }: { doc: ArchiveDocument; highlightedParagraph?: number; onClose: () => void }) {
+  return (
+    <Card className="p-4" data-testid="doc-viewer">
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <div className="text-xs text-muted">
+            Zdrojový dokument <span className="font-mono">{doc.id}</span> · {new Date(doc.date).toLocaleDateString('cs-CZ')} · {doc.issuer}
+          </div>
+          <h3 className="font-semibold">{doc.title}</h3>
+        </div>
+        <Button variant="subtle" onClick={onClose} aria-label="Zavřít dokument">
+          ×
+        </Button>
+      </div>
+      <div className="mt-3 space-y-2 rounded-xl border border-line bg-[#0b1222] p-4 font-serif text-[15px] leading-relaxed text-slate-200">
+        {doc.paragraphs.map((p, i) => (
+          <p key={i} className={cx(highlightedParagraph === i && 'rounded bg-warn/10 ring-1 ring-warn/40')}>
+            {p}
+          </p>
+        ))}
+      </div>
+    </Card>
+  )
+}
+
+/** Kontrolní seznam a tlačítka, která do spisu doplní připravený chybějící podklad. */
+function Checklist({ checks, added, onChange }: { checks: CheckResult[]; added: string[]; onChange: (added: string[]) => void }) {
+  const pending = constructionCase.pendingDocuments.filter((d) => !added.includes(d.id))
+  return (
+    <Card className="p-4">
+      <h3 className="mb-3 flex items-center gap-2 font-semibold">
+        Kontrola úplnosti <KindBadge k="calc" />
+      </h3>
+      <ul className="space-y-2" data-testid="checklist">
+        {checks.map((c) => {
+          const S = STATUS_ICON[c.status]
+          return (
+            <li key={c.ruleId} className="flex gap-2 text-sm" data-status={c.status} data-rule={c.ruleId}>
+              <S.icon size={17} className={cx('mt-0.5 shrink-0', S.cls)} aria-hidden />
+              <div>
+                <div className="font-medium">
+                  {c.label} <span className={cx('text-xs font-normal', S.cls)}>— {STATUS_LABEL[c.status]}</span>
+                </div>
+                <div className="text-xs text-muted">{c.basis}</div>
+                <div className="text-xs text-slate-400">{c.detail}</div>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+      {pending.length > 0 && (
+        <div className="mt-4 space-y-2 border-t border-line pt-3">
+          {pending.map((p) => (
+            <Button key={p.id} variant="primary" onClick={() => onChange([...added, p.id])} data-testid="add-missing">
+              <FilePlus2 size={15} /> Doplnit připravený syntetický podklad: {p.title}
+            </Button>
+          ))}
+          <p className="text-xs text-muted">Simulace doručení podkladu do spisu. Nic se nepodává žádnému správnímu orgánu.</p>
+        </div>
+      )}
+      {added.length > 0 && (
+        <Button variant="subtle" className="mt-3 text-xs" onClick={() => onChange([])}>
+          <RotateCcw size={13} /> Obnovit spis do původního stavu
+        </Button>
+      )}
+    </Card>
+  )
+}
+
 export default function Archive() {
   const [added, setAdded] = useState<string[]>(loadAdded)
+  // query = rozepsaný text, submitted = dotaz, pro který se ukazují výsledky
   const [query, setQuery] = useState('')
   const [submitted, setSubmitted] = useState('')
-  const [openDoc, setOpenDoc] = useState<{ id: string; para?: number } | null>(null)
+  const [openDoc, setOpenDoc] = useState<OpenDocument | null>(null)
 
   useEffect(() => {
     try {
@@ -42,11 +170,8 @@ export default function Archive() {
     [added],
   )
   const provider = useMemo(() => makeSearchProvider(docs, constructionCase.synonyms, constructionCase.intentRules), [docs])
-  const hits = useMemo(() => (submitted ? provider.search(submitted) : []), [provider, submitted])
-  const meta = useMemo(() => (submitted ? provider.explain(submitted) : null), [provider, submitted])
   const checks = useMemo(() => checkCompleteness(constructionCase.checklist, docs), [docs])
   const sum = summarize(checks)
-  const pending = constructionCase.pendingDocuments.filter((d) => !added.includes(d.id))
   const doc = openDoc ? docs.find((d) => d.id === openDoc.id) : null
 
   const run = (q: string) => {
@@ -111,71 +236,9 @@ export default function Archive() {
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <div className="space-y-4">
-          {submitted && (
-            <Card className="p-4" data-testid="archive-results">
-              <h3 className="mb-1 font-semibold">
-                Výsledky pro „{submitted}“ <span className="text-sm font-normal text-muted">({hits.length})</span>
-              </h3>
-              {meta && (
-                <p className="mb-3 text-xs text-muted">
-                  Hledané kmeny slov (vč. synonym): {meta.expandedTerms.join(', ') || '—'}
-                  {meta.appliedRules.map((r) => (
-                    <span key={r.id} className="block text-info">
-                      Pravidlo: {r.explanation}
-                    </span>
-                  ))}
-                </p>
-              )}
-              {hits.length === 0 ? (
-                <p className="text-sm text-muted">Nic nenalezeno. Zkuste jiná slova — pokud podklad ve spisu chybí, ukáže to kontrola úplnosti.</p>
-              ) : (
-                <ol className="space-y-2">
-                  {hits.map((h) => (
-                    <li key={`${h.docId}-${h.paragraphIndex}`}>
-                      <button
-                        type="button"
-                        onClick={() => setOpenDoc({ id: h.docId, para: h.paragraphIndex })}
-                        className="w-full rounded-xl border border-line bg-bg/40 p-3 text-left hover:border-info"
-                      >
-                        <div className="flex items-center justify-between gap-2 text-xs text-muted">
-                          <span className="flex items-center gap-1.5 font-medium text-ink">
-                            <FileText size={14} className="text-info" /> {h.docTitle} <span className="font-mono text-muted">{h.docId}</span>
-                          </span>
-                          <span className="num">relevance {h.score.toLocaleString('cs-CZ')}</span>
-                        </div>
-                        <p className="mt-1.5 text-sm text-slate-300">
-                          {h.highlights.map((s, i) => (s.match ? <mark key={i}>{s.text}</mark> : <span key={i}>{s.text}</span>))}
-                        </p>
-                      </button>
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </Card>
-          )}
+          {submitted && <SearchResults query={submitted} provider={provider} onOpen={setOpenDoc} />}
 
-          {doc && (
-            <Card className="p-4" data-testid="doc-viewer">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <div className="text-xs text-muted">
-                    Zdrojový dokument <span className="font-mono">{doc.id}</span> · {new Date(doc.date).toLocaleDateString('cs-CZ')} · {doc.issuer}
-                  </div>
-                  <h3 className="font-semibold">{doc.title}</h3>
-                </div>
-                <Button variant="subtle" onClick={() => setOpenDoc(null)} aria-label="Zavřít dokument">
-                  ×
-                </Button>
-              </div>
-              <div className="mt-3 space-y-2 rounded-xl border border-line bg-[#0b1222] p-4 font-serif text-[15px] leading-relaxed text-slate-200">
-                {doc.paragraphs.map((p, i) => (
-                  <p key={i} className={cx(openDoc?.para === i && 'rounded bg-warn/10 ring-1 ring-warn/40')}>
-                    {p}
-                  </p>
-                ))}
-              </div>
-            </Card>
-          )}
+          {doc && <DocumentViewer doc={doc} highlightedParagraph={openDoc?.para} onClose={() => setOpenDoc(null)} />}
 
           <Card className="p-4">
             <h3 className="mb-2 font-semibold">Dokumenty ve spisu ({docs.length})</h3>
@@ -194,43 +257,7 @@ export default function Archive() {
         </div>
 
         <div className="space-y-4">
-          <Card className="p-4">
-            <h3 className="mb-3 flex items-center gap-2 font-semibold">
-              Kontrola úplnosti <KindBadge k="calc" />
-            </h3>
-            <ul className="space-y-2" data-testid="checklist">
-              {checks.map((c) => {
-                const S = STATUS_ICON[c.status]
-                return (
-                  <li key={c.ruleId} className="flex gap-2 text-sm" data-status={c.status} data-rule={c.ruleId}>
-                    <S.icon size={17} className={cx('mt-0.5 shrink-0', S.cls)} aria-hidden />
-                    <div>
-                      <div className="font-medium">
-                        {c.label} <span className={cx('text-xs font-normal', S.cls)}>— {STATUS_LABEL[c.status]}</span>
-                      </div>
-                      <div className="text-xs text-muted">{c.basis}</div>
-                      <div className="text-xs text-slate-400">{c.detail}</div>
-                    </div>
-                  </li>
-                )
-              })}
-            </ul>
-            {pending.length > 0 && (
-              <div className="mt-4 space-y-2 border-t border-line pt-3">
-                {pending.map((p) => (
-                  <Button key={p.id} variant="primary" onClick={() => setAdded((a) => [...a, p.id])} data-testid="add-missing">
-                    <FilePlus2 size={15} /> Doplnit připravený syntetický podklad: {p.title}
-                  </Button>
-                ))}
-                <p className="text-xs text-muted">Simulace doručení podkladu do spisu. Nic se nepodává žádnému správnímu orgánu.</p>
-              </div>
-            )}
-            {added.length > 0 && (
-              <Button variant="subtle" className="mt-3 text-xs" onClick={() => setAdded([])}>
-                <RotateCcw size={13} /> Obnovit spis do původního stavu
-              </Button>
-            )}
-          </Card>
+          <Checklist checks={checks} added={added} onChange={setAdded} />
           <Card className="p-4">
             <h3 className="mb-2 flex items-center gap-2 font-semibold">
               <ShieldAlert size={16} className="text-warn" /> Co musí ověřit člověk
