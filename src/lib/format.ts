@@ -1,4 +1,5 @@
 // České formátování čísel. Vstupy a výpočty jsou v celých Kč; formátování je jen pro zobrazení.
+// Intl vkládá mezi tisíce pevnou mezeru, takže se číslo na konci řádku nerozdělí.
 const nf = (digits: number) => new Intl.NumberFormat('cs-CZ', { minimumFractionDigits: digits, maximumFractionDigits: digits })
 const intF = new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 0 })
 
@@ -7,6 +8,7 @@ export function formatKc(v: number | null | undefined, opts: { sign?: boolean } 
   if (v === null || v === undefined) return 'neznámé'
   const sign = opts.sign && v > 0 ? '+' : v < 0 ? '−' : ''
   const a = Math.abs(v)
+  // Čím menší částka, tím menší jednotka, aby zůstaly zhruba tři platné číslice.
   let body: string
   if (a >= 1e9) body = `${nf(2).format(a / 1e9)} mld. Kč`
   else if (a >= 1e6) body = `${nf(a >= 1e8 ? 0 : 1).format(a / 1e6)} mil. Kč`
@@ -21,10 +23,12 @@ export function formatKcExact(v: number | null | undefined): string {
   return `${v < 0 ? '−' : ''}${intF.format(Math.abs(v))} Kč`
 }
 
+/** Celé číslo s oddělenými tisíci (hodiny, zaměstnanci). */
 export function formatInt(v: number | null | undefined): string {
   return v === null || v === undefined ? 'neznámé' : intF.format(v)
 }
 
+/** Podíl 0–1 jako procenta: 0,313 → „31,3 %“. */
 export function formatPct(v: number, digits = 1): string {
   return `${nf(digits).format(v * 100)} %`
 }
@@ -41,9 +45,11 @@ export function milInputToKc(text: string): number | null | undefined {
   if (t === '' || t === '?') return null
   if (!/^-?\d+(\.\d+)?$/.test(t)) return undefined
   const n = Math.round(Number(t) * 1e6)
+  // Nad 2^53 už číslo nedrží přesnost na koruny.
   return Number.isSafeInteger(n) ? n : undefined
 }
 
+/** Znaménko částky pro volbu barvy. */
 export function tone(v: number): 'pos' | 'neg' | 'zero' {
   return v > 0 ? 'pos' : v < 0 ? 'neg' : 'zero'
 }

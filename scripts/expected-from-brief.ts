@@ -1,4 +1,7 @@
 // Hodnoty předané v zadání (tabulky 7 a 11, Kč). Slouží jako nezávislá křížová kontrola importu.
+// Neupravujte je podle výsledku importu — tím by kontrola ztratila smysl.
+
+/** Kód kapitoly, název, výdaje, platy. */
 export const BRIEF_CHAPTERS: [number, string, number, number][] = [
   [315, 'Ministerstvo životního prostředí', 31550353610, 1287381340],
   [317, 'Ministerstvo pro místní rozvoj', 28265201540, 659703896],
@@ -28,8 +31,10 @@ export const BRIEF_CHAPTERS: [number, string, number, number][] = [
   [378, 'Národní úřad pro kybernetickou a informační bezpečnost', 691001640, 259017236],
   [381, 'Nejvyšší kontrolní úřad', 646929750, 384145688],
 ]
+/** Kód programu, čerpání. */
 export const BRIEF_PROGRAMMES: [string, number][] = [
   ['Z3409', 196040000], ['Z3408', 784653000], ['Z3407', 400000000],
   ['Z3410', 43743000], ['Z1506', 22912000], ['Z1509', 12985000],
 ]
+/** Platy DESÚ. */
 export const BRIEF_DESU_PAYROLL = 74593317

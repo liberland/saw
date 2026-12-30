@@ -1,10 +1,25 @@
-// Typy výpočetního jádra. Všechny finanční hodnoty jsou celé Kč; null = neznámá hodnota.
+// Společný slovník výpočetního jádra: typy, seznam vyplňovaných položek a jejich české názvy.
+// Všechny finanční hodnoty jsou celé Kč; null = neznámá hodnota (nikdy se nenahrazuje nulou).
+//
+// Klíče položek, akcí a scénářů jsou součástí exportovaných souborů JSON. Jejich přejmenování
+// by znemožnilo import dříve uložených scénářů (viz SCENARIO_SCHEMA_VERSION).
 
+// --- Scénáře předpokladů ---
+
+/** Tři alternativní sady předpokladů. Nejde o statistický interval. */
 export type Variant = 'low' | 'mid' | 'high'
 export const VARIANTS: readonly Variant[] = ['low', 'mid', 'high']
 export const VARIANT_LABEL: Record<Variant, string> = { low: 'Nízký', mid: 'Střední', high: 'Vysoký' }
 
+/** Vytvoří hodnotu pro každý ze tří scénářů. */
+export function forEachVariant<T>(make: (variant: Variant) => T): Record<Variant, T> {
+  return { low: make('low'), mid: make('mid'), high: make('high') }
+}
+
+// --- Vyplňované položky reformy ---
+
 export type ParamGroup = 'removed' | 'added' | 'revenue' | 'oneOff'
+/** Fond výdajů, ve kterém se hlídá dvojí započtení (viz deduplicate.ts). */
 export type Pool = 'personnel' | 'nonPersonnel'
 
 export interface ParamDef {
@@ -15,6 +30,10 @@ export interface ParamDef {
   pool?: Pool
 }
 
+/**
+ * Všechny částky, které lze u reformy zadat. Pořadí určuje pořadí řádků v editoru i sloupců v CSV.
+ * `group` říká, do kterého součtu položka patří (viz calculateReform).
+ */
 export const PARAM_DEFS = [
   // Roční výdaje, které skutečně zaniknou (hrubě, v původní instituci)
   { key: 'payroll', group: 'removed', pool: 'personnel', label: 'Platy', help: 'Platy a OPPP, které v původní instituci zaniknou.' },
@@ -51,6 +70,11 @@ export const PARAM_DEFS = [
 export type ParamKey = (typeof PARAM_DEFS)[number]['key']
 export const PARAM_KEYS = PARAM_DEFS.map((d) => d.key) as ParamKey[]
 
+/** Český název položky podle jejího klíče. */
+export function paramLabel(key: ParamKey): string {
+  return PARAM_DEFS.find((d) => d.key === key)!.label
+}
+
 export const GROUP_LABEL: Record<ParamGroup, string> = {
   removed: 'Roční výdaje, které zaniknou',
   added: 'Nové a zachované roční výdaje',
@@ -58,6 +82,7 @@ export const GROUP_LABEL: Record<ParamGroup, string> = {
   oneOff: 'Jednorázové náklady',
 }
 
+/** Předpoklady reformy v jednom scénáři. */
 export interface ReformParams {
   values: Record<ParamKey, number | null>
   /** Podíl ustálené roční úspory realizovaný v prvním roce (0–1). */
@@ -65,6 +90,8 @@ export interface ReformParams {
   /** Podíl jednorázových nákladů vzniklý v prvním roce (0–1). */
   firstYearOneOffShare: number
 }
+
+// --- Reformy ---
 
 export type ReformAction =
   | 'automate'
@@ -86,8 +113,10 @@ export const ACTION_LABEL: Record<ReformAction | 'keep', string> = {
   synthetic: 'Syntetický model',
 }
 
+/** Odkud reforma přišla: od uživatele, z předpřipraveného scénáře, nebo z modulu automatizace či DESÚ. */
 export type ReformOrigin = 'user' | 'demo' | 'automation' | 'desu' | 'synthetic-test'
 
+/** Návrh změny jedné položky rozpočtu se samostatnými předpoklady pro každý scénář. */
 export interface Reform {
   id: string
   targetId: string
@@ -100,6 +129,9 @@ export interface Reform {
   params: Record<Variant, ReformParams>
 }
 
+// --- Nemovitosti ---
+
+/** Ceny a náklady spojené s prodejem jedné budovy. */
 export interface PropertyValues {
   marketValue: number | null
   saleCosts: number | null
@@ -108,12 +140,15 @@ export interface PropertyValues {
   avoidedOperatingAnnual: number | null
 }
 
+/** Návrh na prodej. Stejnou nemovitost může obsahovat více návrhů; započte se jen první. */
 export interface PropertyDisposal {
   id: string
   propertyId: string
   proposal: string
   realizedFirstYear: boolean
 }
+
+// --- Rozpočet a výsledky výpočtu ---
 
 /** Uzel hierarchie výdajů pro deduplikaci. */
 export interface BudgetNode {
@@ -132,6 +167,7 @@ export interface BudgetNode {
 }
 
 export type WarningLevel = 'info' | 'warning' | 'danger'
+/** Upozornění pro uživatele. `code` je stálý identifikátor, `message` hotová česká věta. */
 export interface EngineWarning {
   level: WarningLevel
   code: string
@@ -139,6 +175,7 @@ export interface EngineWarning {
   reformIds: string[]
 }
 
+/** Výsledek jedné reformy v jednom scénáři. */
 export interface ReformResult {
   reformId: string
   variant: Variant
@@ -150,10 +187,13 @@ export interface ReformResult {
   firstYear: number
   unknownFields: ParamKey[]
   complete: boolean
+  /** Nárok na úsporu v jednotlivých fondech; vstupuje do kontroly dvojího započtení. */
   claims: Record<Pool, number>
+  /** O kolik byly zadané částky sníženy, protože převyšovaly doložené výdaje. */
   capped: Record<Pool, number>
 }
 
+/** Jedno vyloučení překryvu: kolik návrhy nárokovaly, kolik se započetlo a kolik ne. */
 export interface DedupAdjustment {
   chapterCode: number
   pool: Pool
@@ -164,6 +204,7 @@ export interface DedupAdjustment {
   explanation: string
 }
 
+/** Výsledek jednoho prodeje. `counted: false` = prodej se nezapočítal (duplicita, neznámá budova). */
 export interface PropertyResult {
   disposalId: string
   propertyId: string
@@ -174,6 +215,7 @@ export interface PropertyResult {
   unknownFields: (keyof PropertyValues)[]
 }
 
+/** Souhrn celého scénáře — čísla v horní liště aplikace. */
 export interface ScenarioTotals {
   removedRecurring: number
   addedRecurring: number

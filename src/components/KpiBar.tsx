@@ -1,8 +1,10 @@
+// Čtyři hlavní čísla scénáře a informace, zda jsou úplná.
 import { AlertTriangle, CheckCircle2 } from 'lucide-react'
 import { useStore } from '../state/store.tsx'
 import { formatKc, formatKcExact } from '../lib/format.ts'
 import { Help, KindBadge, cx } from './ui.tsx'
 
+/** Dlaždice s jedním číslem. `negativeIsCost` = záporné číslo je náklad, ne ztráta, a má jinou barvu. */
 function Kpi({
   label,
   value,
@@ -39,6 +41,7 @@ function Kpi({
   )
 }
 
+/** Lišta zobrazená nad každou stránkou. Neúplný výsledek vždy doplní počet neznámých hodnot. */
 export function KpiBar() {
   const { current } = useStore()
   const t = current.totals

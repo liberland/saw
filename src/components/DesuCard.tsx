@@ -1,13 +1,15 @@
+// Karta „Právní případ DESÚ“: ukazuje na skutečném zákoně, že převod úřadu sám nic neušetří.
+// Výsledek se tu počítá vždy; do souhrnného scénáře vstoupí jen po zaškrtnutí.
 import { ArrowRight, Building, Gavel, Package, Users } from 'lucide-react'
-import { entityById } from '../data/index.ts'
+import { budgetNodes, entityById } from '../data/index.ts'
 import { calculateReform } from '../engine/calculate.ts'
 import { desuToReform } from '../engine/desu.ts'
-import { budgetNodes } from '../data/index.ts'
 import { formatKcExact, formatPct } from '../lib/format.ts'
 import { useStore } from '../state/store.tsx'
 import { Badge, Card, KindBadge, Money, SourceLink } from './ui.tsx'
-import { MilInput } from './ReformEditor.tsx'
+import { MilInput } from './inputs.tsx'
 
+/** Schéma převodu, posuvník snížení kapacity a okamžitý výsledek. */
 export function DesuCard() {
   const { scenario, setDesu } = useStore()
   const desu = entityById['org-desu']!

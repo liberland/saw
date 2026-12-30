@@ -1,5 +1,8 @@
 // Validace verzovaných dat: schémata, kontrolní součty, křížová kontrola se zadáním a vnitřní konzistence.
+//
+// Spouští se při každém nasazení a v CI, takže chybná data se na web nedostanou.
 // Použití: node scripts/validate-data.ts
+// Kód 0 = v pořádku, 1 = vypíše všechny nalezené chyby najednou. Porušené schéma skript ukončí hned.
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -16,13 +19,16 @@ import {
 import { BRIEF_CHAPTERS, BRIEF_DESU_PAYROLL, BRIEF_PROGRAMMES } from './expected-from-brief.ts'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
+/** Přečte soubor podle cesty od kořene repozitáře. */
 const read = (p: string) => readFileSync(join(root, p), 'utf8')
 const json = (p: string) => JSON.parse(read(p))
 const errors: string[] = []
+/** Když podmínka neplatí, zapíše chybu a pokračuje dál. */
 const check = (cond: boolean, msg: string) => {
   if (!cond) errors.push(msg)
 }
 
+// 0) Schémata: .parse() při neshodě vyhodí výjimku
 const budget = budgetFile.parse(json('data/official/budget-2025.json'))
 const payroll = payrollFile.parse(json('data/official/payroll-2025.json'))
 const programmes = programmesFile.parse(json('data/official/programmes-2025.json')).programmes
@@ -67,12 +73,14 @@ for (const o of payroll.orgUnits) {
 for (const c of budget.chapters) {
   const p = payroll.chapters.find((x) => x.chapterCode === c.chapterCode)
   check(!!p && p.amount <= c.amount, `Kapitola ${c.chapterCode}: platy převyšují celkové výdaje`)
+  // Zdroj zaokrouhluje každý sloupec zvlášť na 10 Kč, proto tolerance 10 Kč.
   check(Math.abs(c.currentExpenditure + c.capitalExpenditure - c.amount) <= 10, `Kapitola ${c.chapterCode}: běžné + kapitálové ≠ celkem`)
   check(!!institutions.institutions[c.id], `Kapitola ${c.chapterCode}: chybí redakční popis`)
 }
 check(sum(budget.chapters) < budget.stateTotalExpenditure, 'Vzorek nesmí převýšit celkové výdaje státu')
 
-// 4) Politický profil: bez doložení nesmí tvrdit duplicitu ani špatné výsledky
+// 4) Politický profil: bez doložení nesmí tvrdit duplicitu ani špatné výsledky.
+// Kontroluje se jen zdůvodnění duplicity; zdůvodnění špatných výsledků se neověřuje.
 for (const prof of political.profiles) {
   for (const [id, a] of Object.entries(prof.assessments)) {
     if (a.scores.duplication !== null || a.scores.poorResults !== null) {

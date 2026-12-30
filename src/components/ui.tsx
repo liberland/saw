@@ -1,11 +1,14 @@
+// Základní prvky vzhledu, ze kterých se skládají všechny stránky.
 import { ExternalLink as ExtIcon, Info } from 'lucide-react'
 import { useId, useState, type ReactNode } from 'react'
 import { formatKc, tone } from '../lib/format.ts'
 
+/** Spojí třídy CSS a vynechá prázdné: cx('a', podmínka && 'b'). */
 export function cx(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(' ')
 }
 
+/** Ohraničená plocha s obsahem. */
 export function Card({ children, className, ...rest }: { children: ReactNode; className?: string } & React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div className={cx('rounded-2xl border border-line bg-surface/90 shadow-[0_1px_0_0_rgb(255_255_255/0.03)_inset]', className)} {...rest}>
@@ -14,6 +17,7 @@ export function Card({ children, className, ...rest }: { children: ReactNode; cl
   )
 }
 
+/** Druh údaje. Každé číslo má mít štítek, aby bylo jasné, co je fakt a co předpoklad. */
 export type Kind = 'fact' | 'calc' | 'assumption' | 'unknown' | 'synthetic' | 'political'
 const KIND: Record<Kind, { label: string; cls: string; help: string }> = {
   fact: { label: 'Fakt', cls: 'bg-info/10 text-info border-info/30', help: 'Oficiální historický údaj ověřený proti zdroji.' },
@@ -23,6 +27,7 @@ const KIND: Record<Kind, { label: string; cls: string; help: string }> = {
   unknown: { label: 'Neznámé', cls: 'bg-slate-400/10 text-slate-300 border-slate-400/30 border-dashed', help: 'Hodnota není známa; nenahrazuje se nulou.' },
   synthetic: { label: 'Syntetické', cls: 'bg-violet-400/10 text-violet-300 border-violet-400/30', help: 'Fiktivní demonstrační data.' },
 }
+/** Štítek druhu údaje s vysvětlením po najetí myší. */
 export function KindBadge({ k, className }: { k: Kind; className?: string }) {
   const d = KIND[k]
   return (
@@ -32,6 +37,7 @@ export function KindBadge({ k, className }: { k: Kind; className?: string }) {
   )
 }
 
+/** Obecný štítek. */
 export function Badge({ children, className, title }: { children: ReactNode; className?: string; title?: string }) {
   return (
     <span title={title} className={cx('inline-flex items-center gap-1 rounded-full border border-line bg-elevated px-2 py-0.5 text-xs text-muted', className)}>
@@ -40,6 +46,7 @@ export function Badge({ children, className, title }: { children: ReactNode; cla
   )
 }
 
+/** Tlačítko. primary = hlavní akce, danger = odebrání, subtle = bez rámečku. */
 export function Button({
   children,
   variant = 'ghost',
@@ -63,6 +70,7 @@ export function Button({
   )
 }
 
+/** Přepínač, ve kterém je vždy zvolená právě jedna možnost. */
 export function Segmented<T extends string>({
   value,
   options,
@@ -102,6 +110,7 @@ export function Segmented<T extends string>({
   )
 }
 
+/** Ikona s vysvětlivkou. Otevře se myší, klávesnicí i klepnutím. */
 export function Help({ text }: { text: string }) {
   const [open, setOpen] = useState(false)
   const id = useId()
@@ -129,6 +138,7 @@ export function Help({ text }: { text: string }) {
   )
 }
 
+/** Odkaz na zdroj v novém okně. */
 export function SourceLink({ href, children }: { href: string; children: ReactNode }) {
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-info underline decoration-info/30 underline-offset-2 hover:decoration-info">
@@ -139,6 +149,7 @@ export function SourceLink({ href, children }: { href: string; children: ReactNo
   )
 }
 
+/** Částka v Kč; záporná červeně, neznámá kurzívou. `sign` přidá + před kladnou. */
 export function Money({ v, sign, className }: { v: number | null; sign?: boolean; className?: string }) {
   const t = v === null ? 'zero' : tone(v)
   return (
@@ -146,6 +157,7 @@ export function Money({ v, sign, className }: { v: number | null; sign?: boolean
   )
 }
 
+/** Nadpis stránky nebo oddílu s vysvětlením. */
 export function SectionTitle({ children, sub, icon }: { children: ReactNode; sub?: ReactNode; icon?: ReactNode }) {
   return (
     <div className="mb-4">
@@ -158,6 +170,7 @@ export function SectionTitle({ children, sub, icon }: { children: ReactNode; sub
   )
 }
 
+/** Zvýrazněné sdělení. Varianta danger se ohlásí i čtečce obrazovky. */
 export function Callout({ tone: t = 'info', children, title }: { tone?: 'info' | 'warn' | 'danger' | 'ok'; children: ReactNode; title?: string }) {
   const cls = {
     info: 'border-info/30 bg-info/5',
