@@ -11,7 +11,7 @@ export function cx(...c: (string | false | null | undefined)[]) {
 /** Ohraničená plocha s obsahem. */
 export function Card({ children, className, ...rest }: { children: ReactNode; className?: string } & React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cx('rounded-2xl border border-line bg-surface/90 shadow-[0_1px_0_0_rgb(255_255_255/0.03)_inset]', className)} {...rest}>
+    <div className={cx('rounded-2xl border border-line bg-surface', className)} {...rest}>
       {children}
     </div>
   )
@@ -19,19 +19,22 @@ export function Card({ children, className, ...rest }: { children: ReactNode; cl
 
 /** Druh údaje. Každé číslo má mít štítek, aby bylo jasné, co je fakt a co předpoklad. */
 export type Kind = 'fact' | 'calc' | 'assumption' | 'unknown' | 'synthetic' | 'political'
-const KIND: Record<Kind, { label: string; cls: string; help: string }> = {
-  fact: { label: 'Fakt', cls: 'bg-info/10 text-info border-info/30', help: 'Oficiální historický údaj ověřený proti zdroji.' },
-  calc: { label: 'Výpočet', cls: 'bg-teal/10 text-teal border-teal/30', help: 'Odvozeno výpočtem z faktů a předpokladů.' },
-  assumption: { label: 'Předpoklad', cls: 'bg-warn/10 text-warn border-warn/30', help: 'Ekonomický scénářový předpoklad — editovatelný, neověřený.' },
-  political: { label: 'Politické hodnocení', cls: 'bg-fuchsia-400/10 text-fuchsia-300 border-fuchsia-400/30', help: 'Politická preference, nikoliv empirický závěr.' },
-  unknown: { label: 'Neznámé', cls: 'bg-slate-400/10 text-slate-300 border-slate-400/30 border-dashed', help: 'Hodnota není známa; nenahrazuje se nulou.' },
-  synthetic: { label: 'Syntetické', cls: 'bg-violet-400/10 text-violet-300 border-violet-400/30', help: 'Fiktivní demonstrační data.' },
+/** `dot` je barva tečky; text zůstává neutrální, aby štítky nepřehlušily čísla. */
+const KIND: Record<Kind, { label: string; dot: string; help: string }> = {
+  fact: { label: 'Fakt', dot: 'bg-info', help: 'Oficiální historický údaj ověřený proti zdroji.' },
+  calc: { label: 'Výpočet', dot: 'bg-good', help: 'Odvozeno výpočtem z faktů a předpokladů.' },
+  assumption: { label: 'Předpoklad', dot: 'bg-warn', help: 'Ekonomický scénářový předpoklad — editovatelný, neověřený.' },
+  political: { label: 'Politické hodnocení', dot: 'bg-danger', help: 'Politická preference, nikoliv empirický závěr.' },
+  unknown: { label: 'Neznámé', dot: 'border border-muted', help: 'Hodnota není známa; nenahrazuje se nulou.' },
+  synthetic: { label: 'Syntetické', dot: 'bg-ink', help: 'Fiktivní demonstrační data.' },
 }
+
 /** Štítek druhu údaje s vysvětlením po najetí myší. */
 export function KindBadge({ k, className }: { k: Kind; className?: string }) {
   const d = KIND[k]
   return (
-    <span title={d.help} className={cx('inline-flex items-center rounded-md border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide', d.cls, className)}>
+    <span title={d.help} className={cx('inline-flex items-center gap-1.5 whitespace-nowrap border border-line px-1.5 py-0.5 font-mono text-[10px] font-normal uppercase tracking-[0.08em] text-soft', className)}>
+      <span aria-hidden className={cx('h-1.5 w-1.5 shrink-0 rounded-full', d.dot)} />
       {d.label}
     </span>
   )
@@ -40,13 +43,13 @@ export function KindBadge({ k, className }: { k: Kind; className?: string }) {
 /** Obecný štítek. */
 export function Badge({ children, className, title }: { children: ReactNode; className?: string; title?: string }) {
   return (
-    <span title={title} className={cx('inline-flex items-center gap-1 rounded-full border border-line bg-elevated px-2 py-0.5 text-xs text-muted', className)}>
+    <span title={title} className={cx('inline-flex items-center gap-1 border border-line bg-elevated px-2 py-0.5 text-xs text-soft', className)}>
       {children}
     </span>
   )
 }
 
-/** Tlačítko. primary = hlavní akce, danger = odebrání, subtle = bez rámečku. */
+/** Tlačítko. primary = hlavní akce (na stránce smí být jen jedna), danger = odebrání, subtle = bez rámečku. */
 export function Button({
   children,
   variant = 'ghost',
@@ -54,15 +57,15 @@ export function Button({
   ...rest
 }: { variant?: 'primary' | 'ghost' | 'danger' | 'subtle' } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   const v = {
-    primary: 'bg-primary text-[#04130d] hover:bg-emerald-400 border-primary font-semibold',
-    ghost: 'border-line bg-elevated/60 text-ink hover:bg-elevated hover:border-slate-500',
-    subtle: 'border-transparent bg-transparent text-muted hover:text-ink hover:bg-elevated/60',
-    danger: 'border-danger/40 bg-danger/10 text-danger hover:bg-danger/20',
+    primary: 'border-primary bg-primary font-semibold text-bg hover:border-primary-hover hover:bg-primary-hover',
+    ghost: 'border-line-strong text-ink hover:border-ink hover:bg-ink hover:text-bg',
+    subtle: 'border-transparent text-soft hover:text-primary',
+    danger: 'border-danger/50 text-danger hover:bg-danger hover:text-bg',
   }[variant]
   return (
     <button
       type="button"
-      className={cx('inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm transition-colors disabled:opacity-40 disabled:cursor-not-allowed', v, className)}
+      className={cx('inline-flex items-center justify-center gap-1.5 rounded-full border px-4 py-1.5 text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed', v, className)}
       {...rest}
     >
       {children}
@@ -79,13 +82,13 @@ export function Segmented<T extends string>({
   size = 'md',
 }: {
   value: T
-  options: { value: T; label: string; title?: string; tone?: string }[]
+  options: { value: T; label: string; title?: string }[]
   onChange: (v: T) => void
   label: string
   size?: 'sm' | 'md'
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex flex-wrap rounded-xl border border-line bg-bg/60 p-0.5">
+    <div role="radiogroup" aria-label={label} className="inline-flex flex-wrap rounded-[18px] border border-line-strong p-0.5">
       {options.map((o) => {
         const active = o.value === value
         return (
@@ -97,9 +100,9 @@ export function Segmented<T extends string>({
             title={o.title}
             onClick={() => onChange(o.value)}
             className={cx(
-              'rounded-[10px] transition-colors',
+              'rounded-full font-medium transition-colors',
               size === 'sm' ? 'px-2 py-1 text-xs' : 'px-3 py-1.5 text-sm',
-              active ? cx('bg-elevated text-ink shadow ring-1 ring-line', o.tone) : 'text-muted hover:text-ink',
+              active ? 'bg-elevated text-primary' : 'text-muted hover:text-ink',
             )}
           >
             {o.label}
@@ -130,7 +133,7 @@ export function Help({ text }: { text: string }) {
         <Info size={14} />
       </button>
       {open && (
-        <span id={id} role="tooltip" className="absolute left-1/2 top-6 z-50 w-64 -translate-x-1/2 rounded-lg border border-line bg-elevated p-2.5 text-xs font-normal normal-case leading-relaxed tracking-normal text-ink shadow-xl">
+        <span id={id} role="tooltip" className="absolute left-1/2 top-6 z-50 w-64 -translate-x-1/2 rounded-lg border border-line bg-elevated p-2.5 text-xs font-normal normal-case leading-relaxed tracking-normal text-ink">
           {text}
         </span>
       )}
@@ -138,10 +141,10 @@ export function Help({ text }: { text: string }) {
   )
 }
 
-/** Odkaz na zdroj v novém okně. */
+/** Odkaz na zdroj v novém okně. `relative` drží skrytý text pro čtečky u odkazu; jinak rozšiřuje stránku na mobilu. */
 export function SourceLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-info underline decoration-info/30 underline-offset-2 hover:decoration-info">
+    <a href={href} target="_blank" rel="noopener noreferrer" className="relative inline-flex items-center gap-1 text-primary underline decoration-line-strong underline-offset-4 hover:text-primary-hover hover:decoration-current">
       {children}
       <ExtIcon size={12} aria-hidden />
       <span className="sr-only">(otevře se v novém okně)</span>
@@ -153,7 +156,7 @@ export function SourceLink({ href, children }: { href: string; children: ReactNo
 export function Money({ v, sign, className }: { v: number | null; sign?: boolean; className?: string }) {
   const t = v === null ? 'zero' : tone(v)
   return (
-    <span className={cx('num', v === null && 'italic text-muted', t === 'neg' && 'text-danger', className)}>{formatKc(v, { sign })}</span>
+    <span className={cx('num whitespace-nowrap', v === null && 'italic text-muted', t === 'neg' && 'text-danger', className)}>{formatKc(v, { sign })}</span>
   )
 }
 
@@ -161,7 +164,7 @@ export function Money({ v, sign, className }: { v: number | null; sign?: boolean
 export function SectionTitle({ children, sub, icon }: { children: ReactNode; sub?: ReactNode; icon?: ReactNode }) {
   return (
     <div className="mb-4">
-      <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight text-ink">
+      <h2 className="flex items-center gap-2 font-display text-[26px] font-medium leading-tight tracking-[-0.005em] text-ink">
         {icon}
         {children}
       </h2>
@@ -176,12 +179,12 @@ export function Callout({ tone: t = 'info', children, title }: { tone?: 'info' |
     info: 'border-info/30 bg-info/5',
     warn: 'border-warn/30 bg-warn/5',
     danger: 'border-danger/40 bg-danger/5',
-    ok: 'border-primary/30 bg-primary/5',
+    ok: 'border-good/40 bg-good/5',
   }[t]
   return (
     <div className={cx('rounded-xl border p-3 text-sm', cls)} role={t === 'danger' ? 'alert' : undefined}>
       {title && <div className="mb-1 font-semibold text-ink">{title}</div>}
-      <div className="text-slate-300">{children}</div>
+      <div className="text-soft">{children}</div>
     </div>
   )
 }

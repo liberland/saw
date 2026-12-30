@@ -10,11 +10,11 @@ import { useStore } from '../state/store.tsx'
 /** Dlaždice s jedním výsledkem. */
 function Out({ icon: Icon, label, value, sub, tone }: { icon: typeof Bot; label: string; value: string; sub: string; tone: string }) {
   return (
-    <div className="rounded-xl border border-line bg-bg/50 p-3">
+    <div className="border border-line bg-surface p-3">
       <div className="flex items-center gap-1.5 text-xs uppercase tracking-wide text-muted">
         <Icon size={14} className={tone} /> {label}
       </div>
-      <div className={cx('num mt-1 text-2xl font-bold', tone)}>{value}</div>
+      <div className={cx('num mt-1 text-xl font-medium', tone)}>{value}</div>
       <div className="text-xs text-muted">{sub}</div>
     </div>
   )
@@ -56,7 +56,7 @@ function Inputs() {
         <div className="space-y-2">
           {(Object.keys(AUTOMATION_MODE_LABEL) as AutomationMode[]).map((m) => (
             <label key={m} className={cx('flex cursor-pointer items-start gap-2 rounded-lg border p-2.5 text-sm', a.mode === m ? 'border-primary/50 bg-primary/5' : 'border-line')}>
-              <input type="radio" name="mode" checked={a.mode === m} onChange={() => setAutomation({ mode: m })} className="mt-0.5 accent-emerald-500" />
+              <input type="radio" name="mode" checked={a.mode === m} onChange={() => setAutomation({ mode: m })} className="mt-0.5 accent-primary" />
               <span>
                 {AUTOMATION_MODE_LABEL[m]}
                 {m === 'budgetCut' && a.mode === m && (
@@ -77,9 +77,9 @@ function Inputs() {
         </div>
       </fieldset>
       <div className="flex flex-wrap items-center gap-3 border-t border-line pt-3">
-        <label className="text-xs text-muted">
+        <label className="min-w-0 text-xs text-muted">
           Kapitola, jejíž výdaje se mění
-          <select value={a.targetId} onChange={(e) => setAutomation({ targetId: e.target.value })} className="mt-1 block rounded-md border border-line bg-bg px-2 py-1.5 text-sm text-ink">
+          <select value={a.targetId} onChange={(e) => setAutomation({ targetId: e.target.value })} className="mt-1 block w-full max-w-full rounded-md border border-line bg-bg px-2 py-1.5 text-sm text-ink">
             {chapterEntities.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.code} {c.name}
@@ -88,10 +88,10 @@ function Inputs() {
           </select>
         </label>
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={a.included} onChange={(e) => setAutomation({ included: e.target.checked })} className="h-4 w-4 accent-emerald-500" data-testid="automation-include" />
+          <input type="checkbox" checked={a.included} onChange={(e) => setAutomation({ included: e.target.checked })} className="h-4 w-4 accent-primary" data-testid="automation-include" />
           Zahrnout do souhrnného scénáře
         </label>
-        {a.included && <Badge className="border-primary/30 text-primary">zahrnuto</Badge>}
+        {a.included && <Badge className="border-good/40 text-good">zahrnuto</Badge>}
       </div>
     </Card>
   )
@@ -105,10 +105,10 @@ function Results() {
   return (
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2">
-        <Out icon={Clock} label="Ušetřené pracovní hodiny" value={formatInt(o.hoursSaved)} sub={`${formatInt(o.automatedCases)} automatizovaných úkonů ročně`} tone="text-info" />
-        <Out icon={Users} label="Uvolněná pracovní kapacita" value={`${o.fteCapacity.toLocaleString('cs-CZ')} úvazku`} sub="Potenciální kapacita, nikoliv propuštění" tone="text-info" />
-        <Out icon={Gauge} label="Možné zrychlení služby" value={o.speedup === null ? 'neznámé' : `${o.speedup.toLocaleString('cs-CZ')}×`} sub={`z ${a.minutesBefore} na ${a.minutesAfter} min na úkon`} tone="text-teal" />
-        <Out icon={Wallet} label="Modelovaná rozpočtová úspora" value={formatKc(o.budgetSavings)} sub={a.mode === 'budgetCut' ? 'Skutečné snížení rozpočtovaných výdajů' : 'Bez změny výdajů = 0 Kč'} tone={o.budgetSavings > 0 ? 'text-primary' : 'text-slate-400'} />
+        <Out icon={Clock} label="Ušetřené pracovní hodiny" value={formatInt(o.hoursSaved)} sub={`${formatInt(o.automatedCases)} automatizovaných úkonů ročně`} tone="text-ink" />
+        <Out icon={Users} label="Uvolněná pracovní kapacita" value={`${o.fteCapacity.toLocaleString('cs-CZ')} úvazku`} sub="Potenciální kapacita, nikoliv propuštění" tone="text-ink" />
+        <Out icon={Gauge} label="Možné zrychlení služby" value={o.speedup === null ? 'neznámé' : `${o.speedup.toLocaleString('cs-CZ')}×`} sub={`z ${a.minutesBefore} na ${a.minutesAfter} min na úkon`} tone="text-ink" />
+        <Out icon={Wallet} label="Modelovaná rozpočtová úspora" value={formatKc(o.budgetSavings)} sub={a.mode === 'budgetCut' ? 'Skutečné snížení rozpočtovaných výdajů' : 'Bez změny výdajů = 0 Kč'} tone={o.budgetSavings > 0 ? 'text-good' : 'text-muted'} />
       </div>
       <Card className="p-4">
         <h3 className="mb-2 flex items-center gap-2 font-semibold">
@@ -139,12 +139,12 @@ export default function Automation() {
   return (
     <div className="space-y-5">
       <SectionTitle
-        icon={<Bot size={18} className="text-primary" />}
+        icon={<Bot size={18} className="text-muted" />}
         sub="Modelování automatizace veřejné správy. Ušetřená pracovní hodina není automaticky rozpočtovou úsporou: pokud stát využije uvolněnou kapacitu ke zrychlení služeb a nezmění výdaje, je úspora na platech nulová."
       >
         AI a automatizace
       </SectionTitle>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+      <div className="grid gap-4 *:min-w-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
         <Inputs />
         <Results />
       </div>

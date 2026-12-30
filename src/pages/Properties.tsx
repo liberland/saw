@@ -32,7 +32,7 @@ function PropertyCard({ p }: { p: PropertyRecord }) {
   const res = current.properties.find((r) => r.propertyId === p.id && r.counted)
   const dupes = scenario.disposals.filter((d) => d.propertyId === p.id).length
   return (
-    <Card className={cx('flex flex-col p-4', disposal && 'ring-1 ring-teal/40')} data-testid={`property-${p.id}`}>
+    <Card className={cx('flex flex-col p-4', disposal && 'border-primary/60')} data-testid={`property-${p.id}`}>
       <div className="flex flex-wrap items-center gap-1.5">
         <Badge className="font-mono">{p.id}</Badge>
         <KindBadge k="synthetic" />
@@ -40,10 +40,10 @@ function PropertyCard({ p }: { p: PropertyRecord }) {
       </div>
       <h3 className="mt-2 font-semibold">{p.name}</h3>
       <dl className="mt-2 space-y-1 text-xs text-muted">
-        <div><dt className="inline">Právní titul: </dt><dd className="inline text-slate-300">{p.legalTitle}</dd></div>
-        <div><dt className="inline">Současné využití: </dt><dd className="inline text-slate-300">{p.currentUse}</dd></div>
-        <div><dt className="inline">Předpokládané datum prodeje: </dt><dd className="inline text-slate-300">{p.expectedSaleDate ? new Date(p.expectedSaleDate).toLocaleDateString('cs-CZ') : 'neznámé'}</dd></div>
-        <div><dt className="inline">Stav ověření: </dt><dd className="inline text-slate-300">syntetický příklad</dd></div>
+        <div><dt className="inline">Právní titul: </dt><dd className="inline text-soft">{p.legalTitle}</dd></div>
+        <div><dt className="inline">Současné využití: </dt><dd className="inline text-soft">{p.currentUse}</dd></div>
+        <div><dt className="inline">Předpokládané datum prodeje: </dt><dd className="inline text-soft">{p.expectedSaleDate ? new Date(p.expectedSaleDate).toLocaleDateString('cs-CZ') : 'neznámé'}</dd></div>
+        <div><dt className="inline">Stav ověření: </dt><dd className="inline text-soft">syntetický příklad</dd></div>
       </dl>
       <div className="mt-3 space-y-2">
         {FIELDS.map((f) => (
@@ -55,10 +55,10 @@ function PropertyCard({ p }: { p: PropertyRecord }) {
           </label>
         ))}
       </div>
-      <p className="mt-2 text-[11px] text-slate-500">{p.note}</p>
+      <p className="mt-2 text-[11px] text-muted">{p.note}</p>
       <div className="mt-auto space-y-2 border-t border-line pt-3">
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={!!disposal} onChange={(e) => toggleDisposal(p.id, e.target.checked)} className="h-4 w-4 accent-emerald-500" aria-label={`Zařadit do prodeje ${p.id}`} />
+          <input type="checkbox" checked={!!disposal} onChange={(e) => toggleDisposal(p.id, e.target.checked)} className="h-4 w-4 accent-primary" aria-label={`Zařadit do prodeje ${p.id}`} />
           Zařadit do prodeje
         </label>
         {disposal && (
@@ -69,7 +69,7 @@ function PropertyCard({ p }: { p: PropertyRecord }) {
               onChange={(e) =>
                 update((s) => ({ ...s, disposals: s.disposals.map((d) => (d.propertyId === p.id ? { ...d, realizedFirstYear: e.target.checked } : d)) }))
               }
-              className="accent-emerald-500"
+              className="accent-primary"
             />
             Prodej realizován v 1. roce
           </label>
@@ -93,7 +93,7 @@ export default function Properties() {
   return (
     <div className="space-y-5">
       <SectionTitle
-        icon={<Building2 size={18} className="text-primary" />}
+        icon={<Building2 size={18} className="text-muted" />}
         sub="Modelování nepotřebného administrativního majetku. Prodej je jednorázový příjem, nikdy trvalá roční úspora. Převod nebo zrušení úřadu automaticky neznamená, že budova je nepotřebná."
       >
         Nemovitosti státu
@@ -108,7 +108,7 @@ export default function Properties() {
           <PropertyCard key={p.id} p={p} />
         ))}
       </div>
-      <Card className="p-4 text-sm text-slate-300">
+      <Card className="p-4 text-sm text-soft">
         <h3 className="mb-1 font-semibold text-ink">Pravidla modulu</h3>
         <ul className="list-disc space-y-1 pl-5">
           <li>Jednorázový čistý výnos = tržní hodnota − náklady prodeje − vyklizení a stěhování. Vstupuje do přínosu prvního roku, ne do roční úspory.</li>

@@ -23,14 +23,14 @@ function ReformTable() {
       {reforms.length === 0 && current.properties.length === 0 ? (
         <p className="text-sm text-muted">Zatím žádné reformy. Výchozí stav ponechává všechny výdaje — nulová změna.</p>
       ) : (
-        <table className="w-full min-w-[560px] text-sm" data-testid="reform-table">
+        <table className="w-full min-w-[620px] text-[13px]" data-testid="reform-table">
           <thead className="text-left text-xs text-muted">
             <tr>
               <th className="py-1 font-medium">Položka</th>
               <th className="py-1 font-medium">Akce</th>
-              <th className="py-1 text-right font-medium">Roční úspora</th>
-              <th className="py-1 text-right font-medium">Jednorázově</th>
-              <th className="py-1 text-right font-medium">1. rok</th>
+              <th className="py-1 pl-3 text-right font-medium">Roční úspora</th>
+              <th className="py-1 pl-3 text-right font-medium">Jednorázově</th>
+              <th className="py-1 pl-3 text-right font-medium">1. rok</th>
             </tr>
           </thead>
           <tbody>
@@ -47,13 +47,13 @@ function ReformTable() {
                     </div>
                   </td>
                   <td className="py-1.5 pr-2 text-xs">{ACTION_LABEL[reform.action]}</td>
-                  <td className="py-1.5 text-right">
+                  <td className="py-1.5 pl-3 text-right">
                     <Money v={r.netAnnual} sign />
                   </td>
-                  <td className="py-1.5 text-right">
+                  <td className="py-1.5 pl-3 text-right">
                     <Money v={-r.oneOffCosts} />
                   </td>
-                  <td className="py-1.5 text-right">
+                  <td className="py-1.5 pl-3 text-right">
                     <Money v={r.firstYear} sign />
                   </td>
                 </tr>
@@ -64,7 +64,7 @@ function ReformTable() {
                 <td className="py-1.5 pr-2 text-xs text-warn" colSpan={2}>
                   Vyloučení překryvu (kap. {d.chapterCode}, {d.pool === 'personnel' ? 'personální' : 'nepersonální'} výdaje)
                 </td>
-                <td className="py-1.5 text-right">
+                <td className="py-1.5 pl-3 text-right">
                   <Money v={-d.excluded} />
                 </td>
                 <td />
@@ -80,13 +80,13 @@ function ReformTable() {
                   </div>
                 </td>
                 <td className="py-1.5 pr-2 text-xs">Prodej majetku</td>
-                <td className="py-1.5 text-right">
+                <td className="py-1.5 pl-3 text-right">
                   <Money v={p.counted ? p.recurringNet : 0} sign />
                 </td>
-                <td className="py-1.5 text-right">
+                <td className="py-1.5 pl-3 text-right">
                   <Money v={p.counted ? p.oneOffNet : 0} sign />
                 </td>
-                <td className="py-1.5 text-right">
+                <td className="py-1.5 pl-3 text-right">
                   <Money v={p.firstYear} sign />
                 </td>
               </tr>
@@ -102,14 +102,14 @@ function ReformTable() {
 function VariantComparison() {
   const { scenario, results } = useStore()
   return (
-    <Card className="p-4">
+    <Card className="overflow-x-auto p-4">
       <h3 className="mb-2 font-semibold">Porovnání scénářů</h3>
-      <table className="w-full text-sm" data-testid="variant-table">
+      <table className="w-full text-[13px]" data-testid="variant-table">
         <thead className="text-xs text-muted">
           <tr>
             <th className="py-1 text-left font-medium" />
             {VARIANTS.map((v) => (
-              <th key={v} className={cx('py-1 text-right font-medium', v === scenario.variant && 'text-primary')}>
+              <th key={v} className={cx('py-1 pl-3 text-right font-medium', v === scenario.variant && 'text-primary')}>
                 {VARIANT_LABEL[v]}
               </th>
             ))}
@@ -127,7 +127,7 @@ function VariantComparison() {
             <tr key={label} className="border-t border-line/60">
               <td className="py-1.5 text-xs text-muted">{label}</td>
               {VARIANTS.map((v) => (
-                <td key={v} className={cx('py-1.5 text-right', v === scenario.variant && 'font-semibold')}>
+                <td key={v} className={cx('py-1.5 pl-3 text-right', v === scenario.variant && 'font-semibold')}>
                   <Money v={f(results[v].totals)} />
                 </td>
               ))}
@@ -135,7 +135,7 @@ function VariantComparison() {
           ))}
         </tbody>
       </table>
-      <p className="mt-2 text-[11px] text-slate-500">Scénáře jsou alternativní modelové předpoklady, nikoliv statisticky vypočtené intervaly pravděpodobnosti.</p>
+      <p className="mt-2 text-[11px] text-muted">Scénáře jsou alternativní modelové předpoklady, nikoliv statisticky vypočtené intervaly pravděpodobnosti.</p>
     </Card>
   )
 }
@@ -157,7 +157,7 @@ function Warnings() {
             return (
               <li key={i} className="flex gap-2">
                 <L.icon size={15} className={cx('mt-0.5 shrink-0', L.cls)} aria-hidden />
-                <span className="text-slate-300">{w.message}</span>
+                <span className="text-soft">{w.message}</span>
               </li>
             )
           })}
@@ -187,7 +187,7 @@ function UnknownValues() {
       {unknowns.length + propUnknowns.length === 0 ? (
         <p className="text-sm text-muted">Žádné neznámé hodnoty ve vybraných reformách.</p>
       ) : (
-        <ul className="max-h-52 space-y-0.5 overflow-auto text-xs text-slate-300">
+        <ul className="max-h-52 space-y-0.5 overflow-auto text-xs text-soft">
           {[...unknowns, ...propUnknowns].map((u, i) => (
             <li key={i}>
               <span className="text-muted">{u.reform}:</span> {u.field}
@@ -203,10 +203,10 @@ function UnknownValues() {
 export function ScenarioSummary() {
   return (
     <section aria-label="Přehled scénáře" className="space-y-4">
-      <SectionTitle icon={<ListChecks size={18} className="text-primary" />} sub="Vybrané reformy, konflikty, neznámé hodnoty a porovnání nízkého, středního a vysokého scénáře.">
+      <SectionTitle icon={<ListChecks size={18} className="text-muted" />} sub="Vybrané reformy, konflikty, neznámé hodnoty a porovnání nízkého, středního a vysokého scénáře.">
         Přehled scénáře
       </SectionTitle>
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="grid gap-4 *:min-w-0 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <ReformTable />
 
         <div className="space-y-4">

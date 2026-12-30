@@ -20,10 +20,10 @@ export function DesuCard() {
 
   return (
     <Card className="overflow-hidden p-0" data-testid="desu-card">
-      <div className="border-b border-line bg-gradient-to-r from-info/10 via-transparent to-primary/10 px-4 py-3">
+      <div className="border-b border-line px-4 py-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 text-lg font-semibold">
-            <Gavel size={18} className="text-info" /> Právní případ: DESÚ → Úřad rozvoje území ČR
+          <h2 className="flex items-center gap-2 font-display text-[22px] font-medium">
+            <Gavel size={18} className="shrink-0 text-muted" /> Právní případ: DESÚ → Úřad rozvoje území ČR
           </h2>
           <div className="flex items-center gap-2 text-xs">
             <SourceLink href="https://e-sbirka.gov.cz/sb/2026/215">zákon č. 215/2026 Sb.</SourceLink>
@@ -44,22 +44,22 @@ export function DesuCard() {
                 platy a OPPP 2025 <KindBadge k="fact" /> <SourceLink href={desu.sources[0]!.url}>s. 44</SourceLink>
               </div>
             </div>
-            <div className="grid place-items-center text-primary" aria-hidden>
+            <div className="grid place-items-center text-muted" aria-hidden>
               <ArrowRight size={28} />
             </div>
-            <div className="rounded-xl border border-primary/30 bg-primary/5 p-3">
+            <div className="rounded-xl border border-line-strong bg-bg/50 p-3">
               <div className="text-[11px] uppercase tracking-wide text-muted">Nástupnická instituce</div>
               <div className="mt-1 font-semibold">Úřad rozvoje území České republiky</div>
               <div className="text-xs text-muted">vzniká 1. 1. 2027 (spolu s ÚÚR)</div>
-              <ul className="mt-2 space-y-1 text-xs text-slate-300">
+              <ul className="mt-2 space-y-1 text-xs text-soft">
                 <li className="flex items-center gap-1.5">
-                  <Building size={13} className="text-primary" /> Převáděná agenda (působnost)
+                  <Building size={13} className="shrink-0 text-muted" /> Převáděná agenda (působnost)
                 </li>
                 <li className="flex items-center gap-1.5">
-                  <Users size={13} className="text-primary" /> Převádění zaměstnanci (§ 338–345a ZP)
+                  <Users size={13} className="shrink-0 text-muted" /> Převádění zaměstnanci (§ 338–345a ZP)
                 </li>
                 <li className="flex items-center gap-1.5">
-                  <Package size={13} className="text-primary" /> Majetek, aktiva, závazky a pasiva
+                  <Package size={13} className="shrink-0 text-muted" /> Majetek, aktiva, závazky a pasiva
                 </li>
               </ul>
             </div>
@@ -83,7 +83,7 @@ export function DesuCard() {
               step={1}
               value={Math.round(d.capacityReduction * 100)}
               onChange={(e) => setDesu({ capacityReduction: Number(e.target.value) / 100 })}
-              className="mt-1 w-full accent-emerald-500"
+              className="mt-1 w-full accent-primary"
               aria-label="Explicitní snížení kapacity v procentech"
               data-testid="desu-slider"
             />
@@ -105,9 +105,9 @@ export function DesuCard() {
             <div className="mt-1 text-xs text-warn">{d.transitionCosts === null ? 'Náklady přechodu: neznámé (nenahrazeno nulou).' : null}</div>
           </div>
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={d.included} onChange={(e) => setDesu({ included: e.target.checked })} className="h-4 w-4 accent-emerald-500" />
+            <input type="checkbox" checked={d.included} onChange={(e) => setDesu({ included: e.target.checked })} className="h-4 w-4 accent-primary" />
             Zahrnout případ DESÚ do souhrnného scénáře
-            {d.included && <Badge className="border-primary/30 text-primary">zahrnuto</Badge>}
+            {d.included && <Badge className="border-good/40 text-good">zahrnuto</Badge>}
           </label>
         </div>
       </div>

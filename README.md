@@ -165,7 +165,16 @@ GitHub spouští `npm run check` u každého pull requestu a jednotkové testy p
 
 ## Stack
 
-React 19 · TypeScript (strict) · Vite 8 · Tailwind CSS 4 · Lucide · Zod 4 · MiniSearch · Vitest · Playwright · písmo Inter (lokálně). Bez backendu a bez placených API — výpočetní jádro běží v prohlížeči.
+React 19 · TypeScript (strict) · Vite 8 · Tailwind CSS 4 · Lucide · Zod 4 · MiniSearch · Vitest · Playwright · písma Archivo, Playfair Display a IBM Plex Mono (lokálně). Bez backendu a bez placených API — výpočetní jádro běží v prohlížeči.
+
+## Vzhled
+
+Aplikace používá designový jazyk Liberlandu (Liberland Web v3) v tmavé variantě. Barvy, písma a zaoblení jsou na jednom místě v `src/index.css`, tlačítka, štítky a karty v `src/components/ui.tsx`.
+
+- Žlutá znamená „tohle je hlavní“: zvolená položka, odkaz a jediné hlavní tlačítko na stránce. Nezdobí se jí.
+- Čísla, kódy a štítky jsou v IBM Plex Mono a hranaté. Text je v Archivu, nadpisy v Playfair Display, který se nepoužívá pod 20 px.
+- Žádné stíny ani barevné přechody.
+- Znak Liberlandu v aplikaci záměrně není: jde o neoficiální nástroj, nikoliv o listinu státu.
 
 ## Instalace a spuštění
 

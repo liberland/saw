@@ -22,7 +22,7 @@ function SampleFacts() {
         <div className="flex items-center gap-2 text-xs uppercase tracking-wide text-muted">
           Ověřený vzorek <KindBadge k="fact" />
         </div>
-        <div className="num mt-1 text-2xl font-bold">{sampleTotals.chapters} kapitol</div>
+        <div className="num mt-1 text-xl font-medium">{sampleTotals.chapters} kapitol</div>
         <div className="text-sm text-muted">
           {formatKc(sampleTotals.expenditure)} = {formatPct(sampleTotals.expenditure / sampleTotals.stateExpenditure)} výdajů státního rozpočtu 2025 (
           {formatKc(sampleTotals.stateExpenditure)}). Nejde o úplný rozpočet ČR.
@@ -32,14 +32,14 @@ function SampleFacts() {
         <div className="flex items-center gap-2 text-xs uppercase tracking-wide text-muted">
           Platy a OPPP ve vzorku <KindBadge k="fact" />
         </div>
-        <div className="num mt-1 text-2xl font-bold text-info">{formatKc(sampleTotals.payroll)}</div>
+        <div className="num mt-1 text-xl font-medium text-info">{formatKc(sampleTotals.payroll)}</div>
         <div className="text-sm text-muted">{formatInt(sampleTotals.employees)} zaměstnanců organizačních složek státu (tab. 10, 11).</div>
       </Card>
       <Card className="p-4">
         <div className="flex items-center gap-2 text-xs uppercase tracking-wide text-muted">
           Saldo státního rozpočtu 2025 — kontext <KindBadge k="fact" />
         </div>
-        <div className="num mt-1 text-2xl font-bold text-danger">{formatKc(saldo.amount)}</div>
+        <div className="num mt-1 text-xl font-medium text-danger">{formatKc(saldo.amount)}</div>
         <div className="text-sm text-muted">
           Historický údaj (tab. 1). Výsledky vzorku nejsou prognózou budoucího salda. <SourceLink href={saldo.source.url}>zdroj</SourceLink>
         </div>
@@ -54,7 +54,7 @@ function QuickStart() {
   return (
     <Card className="pres-hide flex flex-wrap items-center gap-3 p-3">
       <span className="flex items-center gap-2 text-sm font-medium">
-        <Play size={16} className="text-primary" /> Rychlý start:
+        <Play size={16} className="text-muted" /> Rychlý start:
       </span>
       <Button variant="primary" data-testid="load-demo" onClick={() => setScenario({ ...demoScenario(), variant: scenario.variant })}>
         Načíst demonstrační scénář (NSA + festivaly + budova)
@@ -91,7 +91,7 @@ export default function Budget() {
 
       <section aria-label="Instituce a kapitoly">
         <SectionTitle
-          icon={<ArrowRightLeft size={18} className="text-primary" />}
+          icon={<ArrowRightLeft size={18} className="text-muted" />}
           sub="Karty zobrazují skutečné výdaje kapitol a platy za rok 2025. Volba akce nevytváří úsporu automaticky — vyčíslí se teprve zadanými předpoklady."
         >
           Úřady a výdaje
@@ -140,7 +140,7 @@ export default function Budget() {
             <WeightsPanel />
           </div>
         )}
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-3 *:min-w-0 md:grid-cols-2 xl:grid-cols-3">
           {list.map((e) => (
             <InstitutionCard key={e.id} e={e} expanded={expanded === e.id} onToggle={() => setExpanded((x) => (x === e.id ? null : e.id))} />
           ))}

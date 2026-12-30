@@ -7,7 +7,7 @@ import { formatKcExact } from '../lib/format.ts'
 /** Druhy údajů, pravidla výpočtu a zákaz dvojího započtení. Text musí odpovídat METHODOLOGY.md. */
 function Rules() {
   return (
-    <Card className="space-y-3 p-4 text-sm text-slate-300">
+    <Card className="space-y-3 p-4 text-sm text-soft">
       <h3 className="font-semibold text-ink">Typy údajů</h3>
       <ul className="space-y-1.5">
         <li><KindBadge k="fact" /> Oficiální historická data (SZÚ 2025, sloupec „Skutečnost 2025“), ověřená importem.</li>
@@ -45,7 +45,7 @@ function Rules() {
 function LimitsAndImport() {
   const synth = scenariosData.syntheticTestModel
   return (
-    <Card className="space-y-3 p-4 text-sm text-slate-300">
+    <Card className="space-y-3 p-4 text-sm text-soft">
       <h3 className="font-semibold text-ink">Omezení dat</h3>
       <ul className="list-disc space-y-1 pl-5">
         <li>Vzorek 27 kapitol není úplný rozpočet ČR.</li>
@@ -184,10 +184,10 @@ function OfficialRecords() {
 export default function Methodology() {
   return (
     <div className="space-y-5">
-      <SectionTitle icon={<Database size={18} className="text-primary" />} sub="Politicky odvážný, účetně konzervativní. Každá koruna dohledatelná ke zdroji.">
+      <SectionTitle icon={<Database size={18} className="text-muted" />} sub="Politicky odvážný, účetně konzervativní. Každá koruna dohledatelná ke zdroji.">
         Data a metodika
       </SectionTitle>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 *:min-w-0 lg:grid-cols-2">
         <Rules />
         <LimitsAndImport />
       </div>
